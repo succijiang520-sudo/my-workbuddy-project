@@ -23,7 +23,7 @@
 
 ## 如何查看
 
-- 在线体验：部署完成后把网址填在这里
+- 在线体验：https://succijiang520-sudo.github.io/my-workbuddy-project/
 - 或者下载仓库代码，用浏览器直接打开 `index.html`
 
 ## 项目结构
