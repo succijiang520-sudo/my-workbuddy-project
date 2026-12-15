@@ -57,7 +57,7 @@ input{font-family:inherit;border:0;outline:none;background:none;color:inherit}
 #stagewrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(1100px 620px at 50% -10%,#F4F5F7 0%,#E4E6EA 65%,#DDE0E4 100%)}
 #stage{
-  width:1440px;height:900px;background:var(--bg);display:flex;overflow:hidden;
+  width:1440px;height:900px;flex:0 0 auto;background:var(--bg);display:flex;overflow:hidden;
   position:relative;transform-origin:center center;transition:margin-right .26s cubic-bezier(.4,0,.2,1);
   box-shadow:none;
 }
@@ -1682,7 +1682,8 @@ input{font-family:inherit;border:0;outline:none;background:none;color:inherit}
 .alert .an.r{color:#D24646}
 
 /* 库存情况：环形图 + 数量清单 */
-.stk{display:flex;align-items:center;gap:6px;padding:2px 12px 12px}
+#stkCard{display:flex;flex-direction:column}
+.stk{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 16px}
 .stk .donut{width:132px;height:132px}
 .stk .donut svg{width:132px;height:132px}
 .stk-list{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
@@ -1691,7 +1692,7 @@ input{font-family:inherit;border:0;outline:none;background:none;color:inherit}
 .stk-row:last-child{border-bottom:0}
 .stk-row b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
 
-/* 评论统计 */
+/* 用户洞察 */
 .rev{padding:2px 12px 14px;display:flex;flex-direction:column}
 .rev-blk+.rev-blk{margin-top:13px}
 .rev-hd{font-size:13.5px;font-weight:650;color:var(--ink);letter-spacing:.01em;margin:7px 0 8px}
@@ -2708,7 +2709,8 @@ input{font-family:inherit;border:0;outline:none;background:none;color:inherit}
 .pi-order a{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--blue);
   cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pi-order a:hover{text-decoration:underline}
-.pi-order .exp{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#8A8F99;
+/* 运单行别用 .exp：那个类是展开行的（sticky + width:1120 + padding-left:27），会让这行缩进 */
+.pi-order .way{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#8A8F99;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pi-order .upd{font-size:11px;color:#8A8F99;font-variant-numeric:tabular-nums}
 .pi-act{display:flex;align-items:center;gap:7px}
@@ -4282,6 +4284,29 @@ select.chp-in{appearance:none;-webkit-appearance:none;padding-right:26px;cursor:
   .rcl-ft .pd-btn{flex:1 1 120px}
 }
 
+/* ============ 用户洞察 · AI 客户之声抽屉（宽度对齐会员召回抽屉：420） ============ */
+#insvmm{position:absolute;inset:0;z-index:186;background:rgba(20,23,28,.32);
+  opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+#insvmm.on{opacity:1;visibility:visible}
+#insvm{position:absolute;top:0;right:0;bottom:0;width:min(420px,88%);z-index:187;background:#fff;
+  display:flex;flex-direction:column;transform:translateX(100%);box-shadow:none;
+  transition:transform .3s cubic-bezier(.32,.72,0,1);will-change:transform}
+#insvm.on{transform:translateX(0);box-shadow:-18px 0 48px -22px rgba(20,23,28,.4)}
+#insvm .dw-bd{padding:18px 20px 24px}
+#insvm .dw-hd{padding:0 18px 0 24px}
+.ins-vh .ins-hdai{width:17px;height:17px}
+.ins-vh .ins-hdai .ai-ico{width:17px;height:17px;max-width:17px;max-height:17px}
+/* 抽屉比弹窗窄：正文留白收一档，页脚按钮与召回抽屉同尺寸 */
+#insvm .ins-vm-sub{margin:0 0 12px}
+#insvm .ins-vm-it{padding:10px 12px 11px}
+.ins-vf{flex:0 0 auto;display:flex;gap:10px;padding:12px 20px;border-top:1px solid var(--line-2)}
+.ins-vf .pd-btn{flex:1 1 0;min-width:0;height:36px;padding:0 12px}
+@media (max-width:640px){
+  #insvm{width:min(420px,100%)}
+  .ins-vf{flex-wrap:wrap}
+  .ins-vf .pd-btn{flex:1 1 120px}
+}
+
 /* 会员 · 资金审核（充值 / 提现） */
 .fl-mem b{display:block;font-size:12.5px;font-weight:500;color:var(--ink);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -4813,35 +4838,118 @@ select.chp-in{appearance:none;-webkit-appearance:none;padding-right:26px;cursor:
 .xsel-item.on{background:#F2F5F8;color:#17191C;font-weight:400}
 .xsel-empty{padding:14px 10px;text-align:center;font-size:12px;color:#A9AEB6}
 
-/* ================= 运营 · 评论统计 ================= */
-.rv-page .rv-no{display:flex;flex-direction:column;gap:2px;min-width:0}
-.rv-page .rv-no b{font-size:12.5px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
-.rv-page .rv-no span{font-size:11px;color:var(--ink-4);font-variant-numeric:tabular-nums;
+/* ================= 运营 · 用户洞察（VOC） ================= */
+.ins-page .ins-no{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ins-page .ins-no b{font-size:12px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.ins-page .ins-no span{font-size:11px;color:var(--ink-4);font-variant-numeric:tabular-nums;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rv-kind{display:inline-block;height:20px;line-height:20px;padding:0 8px;border-radius:4px;
-  font-size:11.5px;font-weight:500;white-space:nowrap;vertical-align:middle}
-.rv-kind.rev{background:#EAF3F9;color:#1B6392}
-.rv-kind.fb{background:#FFF4EA;color:#B4661A}
-.rv-prod{display:block;font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rv-mb{display:flex;flex-direction:column;gap:2px;min-width:0}
-.rv-mb b{font-size:12.5px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rv-mb span{font-size:10.5px;color:var(--ink-4);font-variant-numeric:tabular-nums}
-.rv-stars{display:inline-flex;align-items:center;gap:1px;color:#F0A020}
-.rv-stars i{display:inline-flex;line-height:0}
-.rv-stars .ico{width:11px;height:11px}
-.rv-stars i.off{color:#DFE3E7}
-.rv-stars i:not(.off) svg path{fill:currentColor;stroke:none}
-.rv-stars.lg{gap:2px}
-.rv-stars.lg .ico{width:14px;height:14px}
-.rv-tx{display:flex;align-items:center;gap:6px;max-width:100%;font-size:12px;color:var(--ink-2)}
-.rv-tx em{flex:1;min-width:0;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rv-tx i{flex:0 0 auto;font-style:normal;font-size:10.5px;line-height:1.5;padding:0 4px;border-radius:3px;
-  color:#B47612;background:#FFF6E5}
-.rv-page .actc .ml-acts{gap:10px}
-.rv-cm{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#FAFBFC;
-  font-size:13px;line-height:1.72;color:var(--ink-2)}
-.rv-cm .rt{display:flex;align-items:center;gap:8px;margin-bottom:7px}
-.rv-cm .rt b{font-size:12px;font-weight:400;color:var(--ink-4)}
+/* 情感 + 维度：情感吃色，维度只用描边，一行放得下 */
+.ins-tags{display:flex;align-items:center;gap:4px;min-width:0}
+.ins-sen{flex:0 0 auto;height:19px;line-height:19px;padding:0 6px;border-radius:3px;font-size:11px;font-weight:500;
+  white-space:nowrap}
+.ins-sen.pos{background:var(--green-soft);color:#2A8A33}
+.ins-sen.neu{background:#F1F2F4;color:#6B7079}
+.ins-sen.neg{background:var(--red-soft);color:#C24A4A}
+.ins-dim{flex:0 1 auto;height:19px;line-height:19px;padding:0 6px;border-radius:3px;border:1px solid var(--line);
+  font-size:11px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 洞察主题 / 关联商品：主题是聚合出来的问题簇，商品挂真实商品名或「平台通用」 */
+.ins-topic{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ins-topic b{font-size:12.5px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ins-topic span{font-size:10.5px;color:var(--ink-4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ins-topic span.gn{color:#9AA0A8}
+/* 会员 / 反馈类型：评价挂昵称 + P 编号 + 等级，意见反馈只标类型 */
+.ins-mem{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ins-mem b{font-size:12px;font-weight:500;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ins-mem span{font-size:10.5px;color:var(--ink-4);font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* AI 摘要：两行截断，下面挂「原文 N 条」——点它或首列箭头都能展开 */
+.ins-sumcell{display:flex;flex-direction:column;gap:1px;min-width:0;padding:4px 0}
+.ins-sum{font-size:12px;line-height:1.42;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.ins-expb{align-self:flex-start;height:14px;padding:0;background:none;border:0;font-family:inherit;font-size:10.5px;
+  color:var(--ai);cursor:pointer;display:inline-flex;align-items:center;gap:2px}
+.ins-expb:hover{color:var(--ai-d);text-decoration:underline}
+.ins-q{display:flex;flex-direction:column;gap:1px}
+.ins-q b{font-size:13.5px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.ins-q span{font-size:10.5px;color:var(--ink-4);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 跟进状态：待分析灰 / 已标记蓝 / 已转待办橙 / 跟进中紫 / 已验证绿 */
+.ins-p{display:inline-flex;align-items:center;gap:5px;height:21px;padding:0 8px;border-radius:11px;
+  font-size:11.5px;white-space:nowrap}
+.ins-p i{width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.ins-p.s-wait{background:#F2F3F5;color:#6B7079}
+.ins-p.s-mark{background:#EAF2FC;color:#2D6CB2}
+.ins-p.s-task{background:#FFF2E3;color:#C4661A}
+.ins-p.s-follow{background:#F2EDFB;color:#6A4BA8}
+.ins-p.s-done{background:#EDF8EC;color:#2A8A33}
+.ins-own{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ins-own b{font-size:12px;font-weight:500;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ins-own span{font-size:10.5px;color:var(--ink-4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- 创建待办弹窗（560 宽，沿用 .lcm 表单骨位） ---------- */
+.ins-tf-sub{margin-left:8px;font-size:11.5px;color:#9AA0A8}
+.ins-tf-r{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.lcm-in.area{width:100%;height:auto;min-height:60px;padding:8px 11px;line-height:1.65;resize:none;font-size:12.5px}
+.ins-tf-own{flex:0 0 auto;height:24px;line-height:22px;padding:0 8px;border-radius:3px;background:#F4F5F7;
+  font-size:11.5px;color:#5C6169;white-space:nowrap}
+.ins-tf-cell{flex:0 0 172px;width:172px;min-width:0}
+.ins-tf-hint{flex:0 0 auto;font-size:11px;color:#9AA0A8}
+.ins-tf-pr{gap:7px;font-size:12.5px}
+.ins-tf-pr em{font-style:normal;font-size:10.5px;color:#9AA0A8;margin-left:1px}
+.ins-tf-pr.on em{color:#5C6169}
+.ins-tf-pr.on .dot{border-color:var(--brand);background:var(--brand)}
+@keyframes insPop{0%{box-shadow:0 0 0 0 rgba(250,130,50,.30)}100%{box-shadow:0 0 0 10px rgba(250,130,50,0)}}
+/* 弹窗标题里的 AI 星标：必须限死尺寸并裁掉溢出，否则 SVG 会按默认 300×150 铺成黑块 */
+.ins-hdai{flex:0 0 auto;width:14px;height:14px;display:inline-grid;place-items:center;overflow:hidden;color:var(--ai)}
+.ins-hdai .ai-ico{width:14px;height:14px;max-width:14px;max-height:14px}
+/* ---------- 详情抽屉 ---------- */
+.ins-hero-tags{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
+.ins-tagx{height:19px;line-height:19px;padding:0 7px;border-radius:3px;background:var(--ai-bg);
+  border:1px solid var(--ai-bd);color:var(--ai);font-size:11px}
+.ins-ai{display:flex;gap:9px;padding:11px 13px;border-radius:6px;background:var(--ai-bg);
+  border:1px solid #DCE9F8;border-left:3px solid var(--ai);overflow:hidden}
+.ins-ai .ai-ico{width:14px;height:14px;color:var(--ai);flex:0 0 auto;margin-top:1px}
+.ins-ai b{font-size:12.5px;font-weight:600;line-height:1.6;color:#1B4E86}
+.ins-ai p{margin:4px 0 0;font-size:11.5px;line-height:1.6;color:#5B7EA3}
+.ins-ai-todo{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;margin-top:8px;padding-top:8px;
+  border-top:1px dashed rgba(45,108,178,.18);font-size:11px;line-height:1.5;color:#5B7EA3}
+.ins-ai-todo b{font-weight:500;color:#1B4E86}
+.ins-ai-todo em{font-style:normal;color:#87A6C4}
+.ins-smp{display:flex;flex-direction:column;gap:8px}
+.ins-smp-it{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--line-2);border-radius:6px;background:#FAFBFC}
+.ins-smp-m{flex:0 0 118px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ins-smp-m b{font-size:12px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ins-smp-m span{font-size:10.5px;color:var(--ink-4);font-variant-numeric:tabular-nums;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.ins-smp-b{flex:1;min-width:0;font-size:12px;line-height:1.6;color:var(--ink-2)}
+.ins-smp-b .ins-smp-t{margin-top:4px;display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--ink-4);
+  font-variant-numeric:tabular-nums}
+.ins-low.del{color:#EE5858}
+.ins-low.del:hover{color:#D84545}
+/* 页脚低频审核动作（隐藏 / 删除）直接放出来，破坏性动作靠红字红描边区分 */
+.pd-btn.ghost.del{color:#C24A4A;border-color:#E7C6C6}
+.pd-btn.ghost.del:hover{background:#FDF5F5;border-color:#D9ACAC;color:#B33F3F}
+/* 操作列：表头与表体统一左对齐，左边界与其他列一致 */
+.ins-page .tbl th.actc{text-align:left;padding-left:12px}
+.ins-page .tbl td.actc{padding-left:12px}
+/* 弹窗内下拉：原生 select 在缩放画布里点一次就丢控件、箭头还贴边，改成自绘 */
+.ins-sel{position:relative;min-width:0;width:100%}
+.ins-sel-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:34px;
+  padding:0 10px 0 11px;border:1px solid #E3E6EA;border-radius:4px;background:#fff;font-family:inherit;
+  font-size:13px;line-height:32px;color:var(--ink);text-align:left;cursor:pointer;
+  transition:border-color .14s,box-shadow .14s}
+.ins-sel-btn:hover{border-color:#CDD2D8}
+.ins-sel.on .ins-sel-btn{border-color:var(--brand);box-shadow:0 0 0 2px rgba(250,130,50,.12)}
+.ins-sel-btn .ins-sel-ar{flex:0 0 12px;width:12px;height:12px;color:#9AA0A8;display:grid;place-items:center;
+  transition:transform .16s}
+.ins-sel-btn .ins-sel-ar svg{width:12px;height:12px;display:block}
+.ins-sel.on .ins-sel-btn .ins-sel-ar{transform:rotate(180deg)}
+.ins-sel-pop{position:absolute;left:0;right:0;top:calc(100% + 4px);padding:4px;background:#fff;border-radius:6px;
+  box-shadow:0 10px 26px -10px rgba(20,23,28,.28),0 0 0 1px rgba(20,23,28,.06);display:none;z-index:6;
+  max-height:196px;overflow:auto}
+.ins-sel.on .ins-sel-pop{display:block}
+.ins-sel-pop button{display:block;width:100%;height:30px;padding:0 9px;border:0;border-radius:4px;background:none;
+  font-family:inherit;font-size:12.5px;color:var(--ink-2);text-align:left;cursor:pointer;white-space:nowrap}
+.ins-sel-pop button:hover{background:#F4F5F7}
+.ins-sel-pop button.on{background:var(--brand-soft);color:var(--brand-d)}
 .rv-tl{display:flex;flex-direction:column;margin-top:2px}
 .rv-tl .it{position:relative;display:flex;gap:10px;padding:0 0 13px 14px;border-left:1px solid #EDEFF2;margin-left:3px}
 .rv-tl .it:last-child{border-left-color:transparent;padding-bottom:2px}
@@ -4852,81 +4960,93 @@ select.chp-in{appearance:none;-webkit-appearance:none;padding-right:26px;cursor:
 .rv-tl .tx{flex:1;min-width:0;font-size:12.5px;color:var(--ink-2);line-height:1.55}
 .rv-tl .tx b{font-weight:500;color:var(--ink)}
 
-/* --- AI 客户之声（VOC）洞察：横向铺满，三色区分痛点 / 建议 / 好评 --- */
-.rv-voc{flex:0 0 auto;margin:0 0 10px;border:1px solid var(--ai-bd);border-radius:8px;overflow:hidden;
-  background:linear-gradient(115deg,#FBFDFF 0%,#F2F8FF 48%,var(--ai-bg) 100%);
-  box-shadow:0 1px 2px rgba(45,108,178,.05),0 8px 22px -18px rgba(45,108,178,.55)}
-.rv-voc-hd{display:flex;align-items:center;gap:7px;height:37px;padding:0 12px 0 14px;
-  border-bottom:1px dashed rgba(45,108,178,.2)}
-.rv-voc-hd .ai-ico{width:13px;height:13px;color:var(--ai);flex:0 0 auto}
-.rv-voc-hd b{font-size:12.5px;font-weight:600;color:#1B4E86;letter-spacing:.2px}
-.rv-voc-hd .sub{font-size:11px;color:#6C8CAE;font-variant-numeric:tabular-nums}
-.rv-voc-hd .sp{flex:1}
-.rv-voc-btn{height:26px;padding:0 11px;border-radius:5px;border:1px solid var(--ai);background:var(--ai);
-  color:#fff;font-size:11.5px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;
-  gap:5px;white-space:nowrap;transition:background .14s,border-color .14s,color .14s}
-.rv-voc-btn:hover{background:var(--ai-d);border-color:var(--ai-d)}
-.rv-voc-btn .ai-ico{width:10px;height:10px}
-.rv-voc-btn.on{background:#fff;border-color:var(--ai-bd);color:var(--ai)}
-.rv-voc-btn.on:hover{background:var(--ai-hb);border-color:#9CC2E8}
-.rv-voc-btn.load{opacity:.72;cursor:default}
-.rv-voc-bd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:11px 14px 12px}
-/* 每条前面一根 2px 色条：红 / 蓝 / 绿，比只给标签上色更好认 */
-.rv-voc-it{min-width:0;padding:0 16px 0 11px;border-left:2px solid transparent}
-.rv-voc-it:last-child{padding-right:0}
-.rv-voc-it.pain{border-left-color:rgba(238,88,88,.55)}
-.rv-voc-it.sug {border-left-color:rgba(45,108,178,.55)}
-.rv-voc-it.good{border-left-color:rgba(45,178,36,.55)}
-.rv-voc-tag{display:inline-flex;align-items:center;gap:4px;height:19px;padding:0 7px;border-radius:9px;
-  font-size:10.5px;font-weight:600;white-space:nowrap;vertical-align:middle}
-.rv-voc-tag .ico{width:10px;height:10px}
-/* 三色语义：痛点红 / 建议蓝 / 好评绿，只在标签与计数上着色，摘要正文保持中性，免得整块花掉 */
-.rv-voc-it.pain .rv-voc-tag{background:var(--red-soft);color:#C24A4A}
-.rv-voc-it.sug  .rv-voc-tag{background:#fff;border:1px solid var(--ai-bd);color:var(--ai)}
-.rv-voc-it.good .rv-voc-tag{background:var(--green-soft);color:#2A8A33}
-.rv-voc-tx{margin-top:6px;font-size:12px;line-height:1.5;font-weight:500;color:var(--ink);
+/* --- AI 生成待办弹窗（720 宽，挂在 #pmmodal 上） --- */
+.ins-tk-note{display:flex;align-items:flex-start;gap:7px;padding:9px 11px;margin-bottom:14px;border-radius:5px;
+  overflow:hidden;background:var(--ai-bg);border:1px solid #DCE9F8;font-size:11.5px;line-height:1.6;color:#3C6C9E}
+.ins-tk-note .ai-ico{width:13px;height:13px;max-width:13px;max-height:13px;color:var(--ai);flex:0 0 auto;margin-top:1px}
+.ins-tk-list{display:flex;flex-direction:column;gap:9px}
+.ins-tk-it{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #E6E9EE;border-radius:7px;
+  background:#fff;cursor:pointer;transition:border-color .14s,background .14s,box-shadow .14s}
+.ins-tk-it:hover{border-color:#C9D9EA}
+.ins-tk-it.on{border-color:var(--ai);background:#FCFDFF;box-shadow:0 0 0 3px rgba(45,108,178,.07)}
+.ins-tk-cb{flex:0 0 auto;width:15px;height:15px;margin-top:2px;border-radius:3px;border:1.2px solid #D5D9DF;
+  background:#fff;display:grid;place-items:center;color:#fff}
+.ins-tk-cb .ico{width:10px;height:10px;display:none}
+.ins-tk-it.on .ins-tk-cb{background:var(--ai);border-color:var(--ai)}
+.ins-tk-it.on .ins-tk-cb .ico{display:block}
+.ins-tk-pri{flex:0 0 auto;margin-top:1px;height:18px;line-height:18px;padding:0 6px;border-radius:3px;
+  font-size:10.5px;font-weight:600;background:#FDEDED;color:#C24A4A}
+.ins-tk-pri.mid{background:var(--amber-soft);color:#B47612}
+.ins-tk-pri.low{background:#F1F2F4;color:var(--ink-3)}
+.ins-tk-bd{flex:1;min-width:0}
+.ins-tk-bd b{font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.5}
+.ins-tk-bd p{margin:3px 0 0;font-size:11.5px;line-height:1.55;color:var(--ink-3)}
+.ins-tk-m{display:flex;align-items:center;gap:14px;margin-top:6px;font-size:10.5px;color:var(--ink-4);
+  font-variant-numeric:tabular-nums}
+.ins-tk-m b{font-size:10.5px;font-weight:500;color:var(--ink-3)}
+/* 表格与展开行 */
+.ins-page .tbl td{height:54px}
+.ins-page .expr td{height:auto;padding:0;background:#FAFBFC;white-space:normal}
+.ins-page .exp{position:static;width:auto;padding:12px 16px 14px 47px}
+.ins-ex-hd{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink-3)}
+.ins-ex-hd .ai-ico{width:12px;height:12px;color:var(--ai);flex:0 0 auto}
+.ins-ex-hd b{font-size:11.5px;font-weight:600;color:var(--ink-2)}
+.ins-ex-hd .sp{flex:1}
+.ins-ex-hd em{font-style:normal;color:var(--ink-4);font-variant-numeric:tabular-nums}
+.ins-ex-hd em b{color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ins-ex-sum{margin-top:7px;padding:8px 11px;border-radius:5px;background:var(--ai-bg);
+  border-left:2px solid var(--ai);font-size:12px;line-height:1.6;color:#1B4E86}
+.ins-ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:9px}
+.ins-ex-it{min-width:0;padding:9px 11px;background:#fff;border:1px solid var(--line-2);border-radius:6px}
+.ins-ex-m{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink-4);min-width:0}
+.ins-ex-m b{font-size:12px;font-weight:500;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ins-ex-m i{font-style:normal;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ins-ex-q{margin-top:5px;font-size:12px;line-height:1.55;color:var(--ink-2);white-space:normal;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ins-ex-f{margin-top:5px;display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--ink-4);
+  font-variant-numeric:tabular-nums}
+.ins-ex-f .mono{font-size:10.5px}
+/* --- ✨ AI 客户之声（VOC）：入口收成操作区一颗按钮，内容进弹窗 --- */
+.ins-ai-btn{color:var(--ai);border-color:var(--ai-bd);background:var(--ai-bg)}
+.ins-ai-btn:hover{background:var(--ai-hb);border-color:#9CC2E8;color:var(--ai-d)}
+.ins-ai-btn.pop{animation:insPop .62s ease-out}
+.ins-aib{display:inline-flex;width:13px;height:13px;overflow:hidden;flex:0 0 auto}
+.ins-aib .ai-ico{width:13px;height:13px;max-width:13px;max-height:13px}
+/* 弹窗：三条结论竖排，左侧色条区分痛点 / 建议 / 好评 */
+.ins-vm-sub{margin:-3px 0 13px;font-size:11.5px;color:#6C8CAE;font-variant-numeric:tabular-nums}
+.ins-vm-list{display:flex;flex-direction:column;gap:10px}
+.ins-vm-it{padding:10px 12px 11px;border:1px solid #EDEFF2;border-left:3px solid #DDE1E6;border-radius:7px;
+  background:#FCFDFE}
+.ins-vm-it.pain{border-color:#F6E2E2;border-left-color:#EE5858;background:linear-gradient(100deg,#FEFBFA,#FDF4F3)}
+.ins-vm-it.sug {border-color:#DCE9F8;border-left-color:var(--ai);background:linear-gradient(100deg,#FBFDFF,#F2F8FF)}
+.ins-vm-it.good{border-color:#DFF0DD;border-left-color:#2DB224;background:linear-gradient(100deg,#FBFEFB,#F2FBF1)}
+.ins-vm-hd{display:flex;align-items:center;gap:8px;min-width:0}
+.ins-vm-hd b{font-size:13px;font-weight:600;line-height:1.45;color:var(--ink);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rv-voc-d{margin-top:2px;font-size:11px;line-height:1.5;color:var(--ink-4);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rv-voc-q{margin-top:3px;font-size:11px;color:var(--ink-4);font-variant-numeric:tabular-nums}
-.rv-voc-q b{font-weight:600}
-.rv-voc-it.pain .rv-voc-q b{color:#C24A4A}
-.rv-voc-it.sug  .rv-voc-q b{color:var(--ai)}
-.rv-voc-it.good .rv-voc-q b{color:#2A8A33}
-/* 展开后的产品优化建议：同一张卡里往下长，不新开弹窗 */
-.rv-voc-gen{border-top:1px dashed rgba(45,108,178,.2);padding:10px 14px 12px;background:rgba(255,255,255,.55)}
-.rv-voc-gen-hd{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#1B4E86;margin-bottom:6px}
-.rv-voc-gen-hd .ai-ico{width:11px;height:11px;color:var(--ai);flex:0 0 auto}
-.rv-voc-gen-hd b{font-weight:600}
-.rv-voc-gen-hd .sp{flex:1}
-.rv-voc-gen-hd em{font-style:normal;font-size:10.5px;color:#6C8CAE;font-variant-numeric:tabular-nums}
-.rv-opt{display:flex;align-items:flex-start;gap:9px;padding:7px 0;border-bottom:1px dashed rgba(45,108,178,.13)}
-.rv-opt:last-child{border-bottom:0;padding-bottom:2px}
-.rv-opt-i{flex:0 0 auto;width:18px;height:18px;margin-top:1px;border-radius:4px;background:var(--ai-bg);
-  border:1px solid var(--ai-bd);color:var(--ai);font-size:10.5px;font-weight:600;
-  display:grid;place-items:center;font-variant-numeric:tabular-nums}
-.rv-opt-bd{flex:1;min-width:0}
-.rv-opt-t{font-size:12px;line-height:1.5;font-weight:500;color:var(--ink)}
-.rv-opt-d{font-size:11.5px;line-height:1.55;color:var(--ink-3);margin-top:2px}
-.rv-opt-m{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding-top:1px}
-.rv-opt-pri{font-size:10.5px;font-weight:600;border-radius:9px;padding:2px 7px;background:var(--red-soft);color:#C24A4A}
-.rv-opt-pri.p1{background:var(--amber-soft);color:#B47612}
-.rv-opt-pri.p2{background:#F1F2F4;color:var(--ink-2)}
-.rv-opt-k{font-size:10.5px;color:var(--ink-4);font-variant-numeric:tabular-nums;white-space:nowrap}
-/* 窄窗先把「原话」这条次要信息收掉，免得引号被截成半句；手机宽度（<720）再改竖排三条 */
-@media (max-width:1000px){
-  .rv-voc-d{display:none}
-}
-@media (max-width:720px){
-  .rv-voc-hd{height:auto;min-height:37px;flex-wrap:wrap;padding:8px 12px 8px 14px;gap:6px}
-  .rv-voc-hd .sub{flex:1 0 100%;order:5;line-height:1.4}
-  .rv-voc-bd{grid-template-columns:minmax(0,1fr);padding:10px 12px 11px}
-  .rv-voc-it{padding:9px 0 9px 11px}
-  .rv-voc-it:first-child{padding-top:0}
-  .rv-voc-it:last-child{padding-bottom:0}
-  .rv-voc-it + .rv-voc-it{border-top:1px dashed rgba(45,108,178,.14)}
-  .rv-opt-m{flex-direction:column;align-items:flex-end;gap:3px}
-}
+.ins-voc-tag{flex:0 0 auto;display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:9px;
+  font-size:10.5px;font-weight:600;white-space:nowrap}
+.ins-vm-it.pain .ins-voc-tag{background:var(--red-soft);color:#C24A4A}
+.ins-vm-it.sug  .ins-voc-tag{background:#fff;border:1px solid var(--ai-bd);color:var(--ai)}
+.ins-vm-it.good .ins-voc-tag{background:var(--green-soft);color:#2A8A33}
+.ins-vm-it .ins-voc-m{margin-top:6px}
+.ins-voc-m{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-4);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.ins-voc-m b{font-size:12.5px;font-weight:600}
+.ins-vm-it.pain .ins-voc-m b{color:#C24A4A}
+.ins-vm-it.sug  .ins-voc-m b{color:var(--ai)}
+.ins-vm-it.good .ins-voc-m b{color:#2A8A33}
+.ins-vm-q{margin-top:8px;padding-left:9px;border-left:2px solid rgba(20,23,28,.08);
+  font-size:12px;line-height:1.65;color:var(--ink-2)}
+.ins-vm-gen .ai-ico{width:11px;height:11px;max-width:11px;max-height:11px;margin-right:1px}
+/* 行内三个动作：详情 / 创建待办 / 忽略，不出现隐藏删除 */
+.ins-acts{display:flex;align-items:center;gap:10px;justify-content:flex-start}
+.ins-acts .ml-tx{padding:0;background:none;border:0;font-family:inherit;font-size:12.5px;color:var(--blue);
+  cursor:pointer;white-space:nowrap;height:auto}
+.ins-acts .ml-tx:hover{text-decoration:underline}
+.ins-acts .ml-tx.pri{color:var(--ink)}
+.ins-acts .ml-tx.dim{color:#8A8F99}
+.ins-acts .ml-tx.gone{color:#B7BBC1;cursor:default}
+.ins-acts .ml-tx.gone:hover{text-decoration:none}
 
 /* ================= 待办 · 日志 ================= */
 .page.td-page{height:100%}
@@ -5370,6 +5490,8 @@ body.tbl-zebra .tbl tbody tr:hover td{background:#F1F3F6}
     <aside id="rclm" role="dialog" aria-labelledby="rclmTitle" aria-hidden="true"></aside>
     <div id="fndwm"></div>
     <aside id="fndw" aria-hidden="true"></aside>
+    <div id="insvmm"></div>
+    <aside id="insvm" role="dialog" aria-labelledby="insvmTitle" aria-hidden="true"></aside>
     <div id="msdwm"></div>
     <aside id="msdw" aria-hidden="true"></aside>
     <div id="tkdwm"></div>
@@ -5654,7 +5776,7 @@ const NAV = [
     { title:'运营数据', items:[
       { key:'ops-stat', label:'运营看板', page:'ops-stat' },
       { key:'ops-flow', label:'流量分析', page:'ops-flow' },
-      { key:'ops-review', label:'评论统计', page:'ops-review' }
+      { key:'ops-review', label:'用户洞察', page:'ops-review' }
     ]},
     { title:'自营商品', items:[
       { key:'ops-product', label:'商品管理', page:'products' },
@@ -6566,8 +6688,10 @@ function toolbar(cfg){
         s += '<button class="btn btn-ghost btn-sm" data-piremind="1" data-needsel="1">' + b + '</button>';
         return;
       }
-      if (b === '批量通过'){
-        s += '<button class="btn btn-primary btn-sm" data-flbulk="pass" data-needsel="1">' + b + '</button>';
+      if (b === '批量通过' || b === '批量驳回'){
+        var flPassB = b === '批量通过';
+        s += '<button class="btn ' + (flPassB ? 'btn-primary' : 'btn-ghost') + ' btn-sm" data-flbulk="' +
+          (flPassB ? 'pass' : 'rej') + '" data-needsel="1">' + b + '</button>';
         return;
       }
       if (b === '批量调整库位'){
@@ -6620,8 +6744,8 @@ function toolbar(cfg){
   }
   if (!cfg.stageActs && !cfg.noTools){
     s += '<button class="btn btn-ghost btn-sm" data-loading="正在导出，请稍候…" data-toast="导出任务已创建，可在下载中心查看">' + icon('download') + '导出</button>';
-    s += '<button class="btn btn-ghost btn-sm btn-icon" data-toast="列设置（原型示例）">' + icon('columns') + '</button>';
   }
+  if (cfg.toolsHead) s += cfg.toolsHead;    /* 页面级工具按钮：刷新左侧，不挤批量动作区 */
   s += '<button class="btn btn-ghost btn-sm btn-icon" data-refresh="1" title="刷新">' + icon('refresh') + '</button>';
   if (cfg.full){
     s += '<button class="btn btn-ghost btn-sm btn-icon" data-full="1" title="全屏">' + icon('full') + '</button>';
@@ -7082,6 +7206,7 @@ function bindToasts(scope){
     el.dataset.bound = '1';
     el.addEventListener('click', function(e){
       if (e.target.closest('.cb')) return;
+      if (e.target.closest('[data-flbulk]')) return;
       if (el.dataset.needsel && !viewport.querySelector('[data-check="row"]:checked')){
         var scope = el.closest('.page');
         toast((scope && scope.dataset.selwarn) || '请选择至少一条订单', 'warn');
@@ -9898,10 +10023,14 @@ PAGES['po-orders'] = function(){
     ],
     /* 高级筛选：宽松三列，仓库地址独占首行，其余 3+3+1 排布 */
     advW:620,
-    adv:[['仓库地址','sel',PO_WH_ADDRS,'','',1],
-      ['采购单号','text',[],'',''],['快递单号','text',[],'',''],['订单号','text',[],'',''],
-      ['用户ID','text',[],'',''],['收货人手机号','text',[],'',''],['用户手机号','text',[],'',''],
-      ['支付单号','text',[],'','']],
+    adv:[
+      ['仓库地址','sel',PO_WH_ADDRS,'','',1],
+      ['快递单号','text',[],'',''],
+      ['用户ID','text',[],'',''],
+      ['收货人手机号','text',[],'',''],
+      ['用户手机号','text',[],'',''],
+      ['支付单号','text',[],'','']
+    ],
     /* 操作区随阶段切换（顺序与 statuses 一一对应） */
     stageActs:[
       ['导出表格'],
@@ -10234,8 +10363,12 @@ PAGES['members'] = function(){
       { t:'dd', ph:'会员等级', opts: mbLvOpts(), w:124 },
       { t:'dd', ph:'状态', opts:[{ v:'true', t:'启用' }, { v:'false', t:'冻结' }], w:96 }
     ],
-    adv:[['用户 ID'],['注册时间'],['登录 IP'],['推广人'],
-      ['所在国家','sel',MB_CTRY,'全部']],
+    adv:[
+      ['注册时间'],
+      ['登录 IP'],
+      ['推广人'],
+      ['所在国家','sel',MB_CTRY,'全部']
+    ],
     actions:[['primary','添加新用户','plus','','mbadd'],['ghost','导出表格','download','','mlexp']],
     minW:true, actW:196, noMore:true, cls:'ml-tbl', srcRows: rows,
     totalN: rows.length, pageSize: PG_SIZE,
@@ -11103,6 +11236,13 @@ function flPass(kind, r){
   r.st = '已通过'; r.by = FL_ME; r.rt = mbNow(); r.rm = '';
   return true;
 }
+/* 驳回：不动余额，只改状态与驳回原因（单笔与批量共用） */
+function flReject(kind, r, reason, note){
+  if (!r || r.st !== '待审核') return false;
+  r.st = '已驳回'; r.by = FL_ME; r.rt = mbNow();
+  r.rm = (reason || '其他原因') + (note ? '：' + note : '');
+  return true;
+}
 function flSelected(){
   return [].slice.call(viewport.querySelectorAll('tbody tr[data-rowk]')).filter(function(tr){
     var cb = tr.querySelector('[data-check="row"]');
@@ -11160,6 +11300,43 @@ function flFormHTML(){
   return h + '</div><div class="pim-ft"><button type="button" class="pd-btn ghost" data-bymclose>取消</button>' +
     '<button type="button" class="pd-btn primary" data-bymsave>确认通过</button></div>';
 }
+function flBulkRejHTML(){
+  var c = BYM_CTX || {}, kind = c.kind || 'wd', nos = c.nos || [];
+  var pend = [], total = 0;
+  nos.forEach(function(no){
+    var r = flFind(kind, no);
+    if (r && r.st === '待审核'){ pend.push(r); total += r.amt; }
+  });
+  var skip = nos.length - pend.length, isWd = kind === 'wd';
+  return '<div class="pim-hd"><h3>批量驳回</h3>' +
+    '<button type="button" class="x" data-bymclose aria-label="关闭">' + icon('x') + '</button></div>' +
+    '<div class="bym-bd">' +
+      '<div class="fl-note">已选 <b>' + nos.length + '</b> 笔' + (isWd ? '提现' : '充值') + '申请，其中 <b>' + pend.length +
+        '</b> 笔待审核可驳回' + (skip ? '，其余 ' + skip + ' 笔已处理将自动跳过' : '') +
+        '；合计金额 <b>' + flAmt(total) + '</b>。</div>' +
+      '<div class="bym-f" style="margin-top:16px"><div class="bym-lb"><em>*</em>驳回原因</div><div class="bym-selwrap">' +
+        '<select class="bym-sel" id="flReason">' + FL_REJ.map(function(x){ return '<option>' + x + '</option>'; }).join('') +
+        '</select><span class="bym-cv">' + icon('chevDown') + '</span></div></div>' +
+      '<div class="bym-f"><div class="bym-lb">补充说明</div>' +
+        '<input class="bym-in" id="flNote" maxlength="40" placeholder="会写进审核记录，会员端可见"></div>' +
+      '<div class="bym-hint">驳回后不动余额，会员需重新发起申请；所选待审核记录统一使用同一驳回原因。</div>' +
+    '</div><div class="pim-ft"><button type="button" class="pd-btn ghost" data-bymclose>取消</button>' +
+      '<button type="button" class="pd-btn danger" data-bymsave>确认驳回（' + pend.length + ' 笔）</button></div>';
+}
+function flSaveBulkRej(){
+  var c = BYM_CTX || {}, kind = c.kind || 'wd', nos = c.nos || [];
+  var sel = document.getElementById('flReason'), noteEl = document.getElementById('flNote');
+  var reason = sel && sel.value ? sel.value : '其他原因';
+  var note = noteEl && noteEl.value ? noteEl.value.trim() : '';
+  var ok = 0, skip = 0;
+  nos.forEach(function(no){
+    if (flReject(kind, flFind(kind, no), reason, note)) ok++;
+    else skip++;
+  });
+  bymClose(); flRefresh(kind);
+  toast(ok ? ('已驳回 ' + ok + ' 笔' + (skip ? '，' + skip + ' 笔跳过（非待审核）' : ''))
+           : ('所选 ' + nos.length + ' 笔都不在待审核状态，未驳回'), ok ? 'ok' : 'warn');
+}
 function flSave(){
   var c = BYM_CTX || {}, r = flFind(c.kind, c.no);
   if (!r){ bymClose(); return; }
@@ -11168,8 +11345,7 @@ function flSave(){
   var note = noteEl && noteEl.value ? noteEl.value.trim() : '';
   if (BYM_MODE === 'fl-rej'){
     var sel = document.getElementById('flReason');
-    r.st = '已驳回'; r.by = FL_ME; r.rt = mbNow();
-    r.rm = (sel ? sel.value : '其他原因') + (note ? '：' + note : '');
+    flReject(c.kind, r, sel ? sel.value : '其他原因', note);
     bymClose(); flRefresh(c.kind);
     toast('已驳回 ' + r.no + ' · ' + r.rm, 'warn');
     return;
@@ -11210,6 +11386,15 @@ function bindFL(){
       kind = flKindOf();
       var nos = flSelected();
       if (!nos.length){ toast('请先勾选要审核的申请', 'warn'); return; }
+      if (el.dataset.flbulk === 'rej'){
+        var pendN = nos.filter(function(one){
+          var r0 = flFind(kind, one);
+          return r0 && r0.st === '待审核';
+        }).length;
+        if (!pendN){ toast('所选 ' + nos.length + ' 笔都不在待审核状态，无法驳回', 'warn'); return; }
+        bymOpen('fl-rej-bulk', { kind:kind, nos:nos });
+        return;
+      }
       var ok = 0, skip = 0;
       nos.forEach(function(one){
         var r = flFind(kind, one);
@@ -11294,6 +11479,7 @@ PAGES['mb-withdraw'] = function(){
     ],
     adv:[['提现金额下限'],['提现金额上限'],['审核人'],['会员等级','sel', mbLvOpts(), '全部'],
       ['到账时间','sel',['今天','近 3 天','近 7 天','近 30 天'],'全部'],['备注关键词']],
+    bulk:['批量通过','批量驳回'],
     stageRows: function(i){ return flRows('wd', i); },
     minW:true, actW:104, noMore:true, cls:'fl-tbl fl-wd', keyFn:function(r){ return r.no; },
     columns:[
@@ -14162,10 +14348,15 @@ PAGES['wh-parcel'] = function(){
     ],
     advW:640,
     adv:[
-      ['用户ID','text',[],'',''], ['采购单号','text',[],'',''], ['快递单号','text',[],'',''],
-      ['货区','sel',['普货区','特货区'],'全部'], ['件区','sel',['大件区','中件区','小件区'],'全部'],
-      ['库位号','text',[],'',''], ['商品名称','text',[],'',''], ['商品编号','text',[],'',''],
-      ['库龄','sel',['7 天以上','15 天以上','30 天以上'],'全部'], ['入库备注','text',[],'','']
+      ['用户ID','text',[],'',''],
+      ['采购单号','text',[],'',''],
+      ['货区','sel',['普货区','特货区'],'全部'],
+      ['件区','sel',['大件区','中件区','小件区'],'全部'],
+      ['库位号','text',[],'',''],
+      ['商品名称','text',[],'',''],
+      ['商品编号','text',[],'',''],
+      ['库龄','sel',['7 天以上','15 天以上','30 天以上'],'全部'],
+      ['入库备注','text',[],'','']
     ],
     help:'包裹 = 代购订单的一次到货（一张采购快递单），包内商品取自所属订单，件数与金额逐单对得上；只统计已上架的在库包裹，未上架的预报 / 签收 / 验货 / 称重在「质检入库」处理。库位取自「国内仓库位」，下架后库位释放、包裹转入集运打包。',
     bulk:['批量调整库位','批量打印库位标签','批量标记异常','批量下架'],
@@ -15056,11 +15247,12 @@ PAGES['wh-scanner'] = function(){
     ],
     advW:660,
     adv:[
-      ['设备名称 / 工位','text',[],'',''], ['型号','text',[],'',''], ['负责人','text',[],'',''],
+      ['设备名称 / 工位','text',[],'',''],
+      ['型号','text',[],'',''],
+      ['负责人','text',[],'',''],
       ['固件版本','text',[],'',''],
       ['电量','sel',['低于 20%','低于 50%','50% 以上'],'全部'],
       ['网络','sel',['WiFi-5G','WiFi-2.4G'],'全部'],
-      ['扫描节点','sel',['快递签收','验货','称重入库','上架','下架','打包复核'],'全部'],
       ['入库日期','text',[],'','']
     ],
     help:'扫码枪（手持一体机）绑定到某个仓库工位与扫描节点：签收扫快递单号、验货扫商品条码、称重扫包裹码、上架 / 下架扫库位码。列表的「今日扫描」直接统计设备当天回传的记录，点「记录」能看到每一次扫码扫的是什么、在哪个库位，与「质检入库」的作业流水逐条对得上。',
@@ -16590,8 +16782,13 @@ PAGES['ship-country'] = function(){
       {t:'dd', ph:'状态', opts:['启用','停用'], w:96},
       {t:'dd', ph:'承运商', opts:carOpts, w:132},
       {t:'dr', w:196}],
-    adv:[['国家代码'],['币种','sel',['USD','GBP','EUR','JPY','SGD'],'全部'],
-      ['使用渠道数'],['更新人'],['更新时间','sel',['今天','近 7 天','近 30 天'],'全部'],['备注关键词']],
+    adv:[
+      ['币种','sel',['USD','GBP','EUR','JPY','SGD'],'全部'],
+      ['使用渠道数'],
+      ['更新人'],
+      ['更新时间','sel',['今天','近 7 天','近 30 天'],'全部'],
+      ['备注关键词']
+    ],
     statuses:[['全部', String(rows.length)],['启用', String(on)],['停用', String(rows.length - on)]],
     bulk:['批量导出','批量启用'],
     actions:[['ghost','导出','download','导出国家列表'],['primary','新建国家','plus','新建运输国家']],
@@ -16632,9 +16829,12 @@ PAGES['ship-express'] = function(){
       {t:'dd', ph:'接口状态', opts:['已对接','未对接'], w:110},
       {t:'dd', ph:'公司类型', opts:['邮政','商业快递','落地配'], w:110},
       {t:'dr', w:196}],
-    adv:[['公司代码'],['接口状态','sel',['已对接','未对接'],'全部'],
-      ['接入方式','sel',['API 对接','手工导入','不接轨'],'全部'],['更新时间','sel',['今天','近 7 天','近 30 天'],'全部'],
-      ['负责人'],['备注关键词']],
+    adv:[
+      ['接入方式','sel',['API 对接','手工导入','不接轨'],'全部'],
+      ['更新时间','sel',['今天','近 7 天','近 30 天'],'全部'],
+      ['负责人'],
+      ['备注关键词']
+    ],
     statuses:[['全部', String(rows.length)],['已对接', String(on)],['未对接', String(rows.length - on)]],
     bulk:['批量导出','批量测试接口'],
     actions:[['ghost','导出','download','导出快递公司'],['primary','新增快递公司','plus','新增快递公司']],
@@ -16676,8 +16876,12 @@ PAGES['ship-way'] = function(){
     fields:[{t:'search', ph:'运送方式名称 / 编码', grow:true},
       {t:'dd', ph:'状态', opts:['启用','停用'], w:96},
       {t:'dd', ph:'计费方式', opts:payOpts, w:110}],
-    adv:[['编码'],['计费方式','sel',payOpts,'全部'],
-      ['覆盖区域'],['更新时间','sel',['今天','近 7 天','近 30 天'],'全部'],['排序'],['备注关键词']],
+    adv:[
+      ['覆盖区域'],
+      ['更新时间','sel',['今天','近 7 天','近 30 天'],'全部'],
+      ['排序'],
+      ['备注关键词']
+    ],
     statuses:[['全部', String(rows.length)],['启用', String(on)],['停用', String(rows.length - on)]],
     bulk:['批量导出'],
     actions:[['ghost','导出','download','导出运送方式'],['primary','新增运送方式','plus','新增运送方式']],
@@ -16867,8 +17071,10 @@ PAGES['ship-track'] = function(){
       { t:'dd', ph:'运输渠道', opts:SO_CHAN, w:186 },
       { t:'search', ph:'用户ID', w:112 }
     ],
-    adv:[['包裹运单号'],['用户名'],['轨迹状态','sel',trkNodeNames(),'全部状态'],
-      ['添加时间','sel',['今天','近 3 天','近 7 天','近 30 天'],'全部']],
+    adv:[
+      ['轨迹状态','sel',trkNodeNames(),'全部状态'],
+      ['添加时间','sel',['今天','近 3 天','近 7 天','近 30 天'],'全部']
+    ],
     /* 页签 = 全部 + 字典里的每个节点（按序号排），数字是当前落在该节点的包裹数 */
     statuses: trkTabs(),
     actions:[['primary','添加','plus','','trkadd']],
@@ -18616,17 +18822,18 @@ PAGES['fin-recon'] = function(){
   var cntOf = function(st){ return RC.filter(function(r){ return r.st === st; }).length; };
   return listPage({
     title:'对账中心', crumb:'财务 / 财务数据 / 对账中心', count:RC.length,
-    lead:{ t:'对账中心', d:'本期（12-01 ~ 12-15）应付 ' + finAmt(sysSum) + ' · 差异净额 ' +
-      (diffNet > 0 ? '+' : '') + finAmt(diffNet) + ' · 差异票 ' + diffCnt + ' 张 · 待对账 ' + pend + ' 批' },
     statuses:[['全部', RC.length], ['待对账', cntOf('待对账')], ['有差异', cntOf('有差异')], ['已对平', cntOf('已对平')]],
     fields:[
       { t:'search', ph:'对账批次 / 承运商', grow:true },
       { t:'dd', ph:'承运商', opts:['云途物流','燕文物流','4PX递四方','顺丰国际'], w:128 },
       { t:'dr', w:200 }
     ],
-    adv:[['对账批次'],['承运商','sel',['云途物流','燕文物流','4PX递四方','顺丰国际'],'全部'],
-      ['账期','sel',['2026-12','2026-11','2026-10'],'全部'],['对账人'],
-      ['差异金额下限'],['更新时间','sel',['今天','近 7 天','近 30 天'],'全部']],
+    adv:[
+      ['账期','sel',['2026-12','2026-11','2026-10'],'全部'],
+      ['对账人'],
+      ['差异金额下限'],
+      ['更新时间','sel',['今天','近 7 天','近 30 天'],'全部']
+    ],
     actions:[['primary','导入承运商账单','docPlus','','rcimp'],['ghost','导出对账台账','download','导出对账台账']],
     stageRows:function(i){
       var map = [null, '待对账', '有差异', '已对平'];
@@ -18657,8 +18864,9 @@ PAGES['fin-recon'] = function(){
         '<button class="ml-tx pri" data-rcflat="' + r.no + '">对平</button></div>';
     },
     pagerInfo:function(st){
-      return '共 <b>' + RC.length + '</b> 个对账批次<span class="gap"></span>本期应付 <b>' + finAmt(sysSum) +
-        '</b> · 已对平 <b>' + flat + '/4</b> 批 · 差异绝对值 <b>' + finAmt(diffAbs) + '</b>';
+      return '本期（12-01 ~ 12-15）应付 <b>' + finAmt(sysSum) + '</b><span class="gap"></span>' +
+        '差异净额 <b>' + (diffNet > 0 ? '+' : '') + finAmt(diffNet) + '</b> · 差异票 <b>' + diffCnt +
+        '</b> 张 · 差异绝对值 <b>' + finAmt(diffAbs) + '</b>';
     }
   });
 };
@@ -18740,27 +18948,13 @@ function fdHTML(html){
         return;
       }
       if ((el = e.target.closest('[data-wldel]'))){ wlDel(el.dataset.wldel); return; }
-      if ((el = e.target.closest('[data-rvtog]'))){
-        var rv1 = revFind(el.dataset.rvtog);
-        if (rv1){
-          var to1 = rv1.st === '已隐藏' ? '展示中' : '已隐藏';
-          rvSet(rv1, to1); fdClose();
-          toast('评论「' + rv1.no + '」已' + (to1 === '已隐藏' ? '隐藏' : '恢复展示'), 'ok');
-        }
-        return;
-      }
-      if ((el = e.target.closest('[data-rvdel]'))){
-        var rv2 = revFind(el.dataset.rvdel);
-        if (rv2) askDel('确定要删除这条评论吗？', '删除后评论进入「已删除」页签，可随时恢复；前台不再展示。', '删除', function(){
-          rvSet(rv2, '已删除', function(x){ x.delAt = finNow(); }); fdClose(); toast('评论已删除', 'ok');
-        });
-        return;
-      }
-      if ((el = e.target.closest('[data-rvdeal]'))){
-        var rv3 = revFind(el.dataset.rvdeal);
-        if (rv3){ rvSet(rv3, '展示中'); fdClose(); toast('已标记为已处理', 'ok'); }
-        return;
-      }
+      /* 用户洞察：状态流转与低频审核动作（隐藏 / 删除已提到页脚） */
+      if ((el = e.target.closest('[data-instodo]'))){ insTodoPeek(el.dataset.instodo); return; }
+      if ((el = e.target.closest('[data-insmark]'))){ insMark(el.dataset.insmark); return; }
+      if ((el = e.target.closest('[data-inshide]'))){ insHide(el.dataset.inshide); return; }
+      if ((el = e.target.closest('[data-insdel]'))){ insDel(el.dataset.insdel); return; }
+      if ((el = e.target.closest('[data-insdone]'))){ insDone(el.dataset.insdone); return; }
+      if ((el = e.target.closest('[data-instaskd]'))){ insTaskForm(el.dataset.instaskd); return; }
       if ((el = e.target.closest('[data-setok]'))){ setConfirm(el.dataset.setok); return; }
       if ((el = e.target.closest('[data-setpay]'))){ bymOpen('st-pay', setFind(el.dataset.setpay)); return; }
       if ((el = e.target.closest('[data-fdexport]'))){ toast('差异明细已导出，可在下载中心查看', 'ok'); return; }
@@ -18862,8 +19056,6 @@ PAGES['fin-settle'] = function(){
   var cntOf = function(st){ return SET.filter(function(s){ return s.st === st; }).length; };
   return listPage({
     title:'国际运费结算', crumb:'财务 / 结算管理 / 国际运费结算', count:SET.length,
-    lead:{ t:'国际运费结算', d:'本期待结算 ' + finAmt(amtSum) + ' · 已付 ' + finAmt(paidSum) +
-      ' · 待付 ' + finAmt(waitSum) + ' · 待确认 ' + waitN + ' 张（对账未完成）' },
     statuses:[['全部', SET.length], ['待确认', cntOf('待确认')], ['待付款', cntOf('待付款')],
       ['部分付款', cntOf('部分付款')], ['已结清', cntOf('已结清')]],
     fields:[
@@ -18872,9 +19064,13 @@ PAGES['fin-settle'] = function(){
       { t:'dd', ph:'结算状态', opts:['待确认','待付款','部分付款','已结清'], w:116 },
       { t:'dr', w:200 }
     ],
-    adv:[['结算单号'],['账期','sel',['2026-12','2026-11','2026-10'],'全部'],
-      ['到期日'],['付款账户','sel',PAY_ACCTS,'全部'],
-      ['未付金额下限'],['经办人']],
+    adv:[
+      ['账期','sel',['2026-12','2026-11','2026-10'],'全部'],
+      ['到期日'],
+      ['付款账户','sel',PAY_ACCTS,'全部'],
+      ['未付金额下限'],
+      ['经办人']
+    ],
     actions:[['primary','生成结算单','docPlus','','setgen'],['ghost','导出结算台账','download','导出结算台账']],
     stageRows:function(i){
       var map = [null, '待确认', '待付款', '部分付款', '已结清'];
@@ -18908,8 +19104,8 @@ PAGES['fin-settle'] = function(){
         '<button class="ml-tx pri" data-setpay="' + s.no + '">付款</button></div>';
     },
     pagerInfo:function(st){
-      return '共 <b>' + SET.length + '</b> 张结算单<span class="gap"></span>本期应付 <b>' + finAmt(amtSum) +
-        '</b> · 待付 <b>' + finAmt(waitSum) + '</b> · 已结清 <b>' + cntOf('已结清') + '</b> 张';
+      return '本期待结算 <b>' + finAmt(amtSum) + '</b><span class="gap"></span>已付 <b>' + finAmt(paidSum) +
+        '</b> · 待付 <b>' + finAmt(waitSum) + '</b> · 待确认批次对账未完成';
     }
   });
 };
@@ -19097,8 +19293,6 @@ PAGES['fin-refund'] = function(){
   });
   return listPage({
     title:'退款审核', crumb:'财务 / 结算管理 / 退款审核', count:rows.length,
-    lead:{ t:'退款审核', d:'本期（截至 12-15）已退 ' + finAmt(doneAmt) + '（' + doneRows.length +
-      ' 笔）· 待审核 ' + c.pend + ' 笔 / ' + finAmt(pendAmt) + ' · 已驳回 ' + c.rej + ' 笔' },
     defaultTab:1,
     statuses:[['全部', c.all], ['待审核', c.pend], ['已退款', c.done], ['已驳回', c.rej]],
     fields:[
@@ -19108,8 +19302,12 @@ PAGES['fin-refund'] = function(){
       { t:'dd', ph:'退款方式', opts:['原路退回','退回余额'], w:112 },
       { t:'dr', w:196 }
     ],
-    adv:[['退款单号'],['会员 ID'],['退款金额下限'],['退款金额上限'],
-      ['审核人','sel',['周正则','陈立'],'全部'],['申请时间','sel',['今天','近 7 天','近 30 天'],'全部']],
+    adv:[
+      ['退款金额下限'],
+      ['退款金额上限'],
+      ['审核人','sel',['周正则','陈立'],'全部'],
+      ['申请时间','sel',['今天','近 7 天','近 30 天'],'全部']
+    ],
     actions:[['ghost','导出退款明细','download','导出退款明细']],
     stageRows:function(i){
       var map = [null, '待审核', '已退款', '已驳回'];
@@ -19137,8 +19335,8 @@ PAGES['fin-refund'] = function(){
       return '<div class="ml-acts"><button class="ml-tx" data-rf="view" data-no="' + r.no + '">查看</button></div>';
     },
     pagerInfo:function(st){
-      return '共 <b>' + c.all + '</b> 笔退款<span class="gap"></span>待审核 <b>' + c.pend + '</b> 笔 · ' +
-        finAmt(pendAmt) + ' · 本期已退 <b>' + finAmt(doneAmt) + '</b> · 累计已退 <b>' + c.done + '</b> 笔';
+      return '本期（截至 12-15）已退 <b>' + finAmt(doneAmt) + '</b>（' + doneRows.length + ' 笔）' +
+        '<span class="gap"></span>待审核金额 <b>' + finAmt(pendAmt) + '</b>';
     }
   });
 };
@@ -19990,8 +20188,6 @@ PAGES['ops-coupon'] = function(){
   return listPage({
     title:'优惠券管理', crumb:'运营 / 自营商品 / 优惠券管理', count:rows.length,
     pageCls:'cp-page',
-    lead:{ t:'优惠券管理', d:'共 ' + c.all + ' 张券 · 累计发放 ' + c.got.toLocaleString() +
-      ' 张 · 本期（12-01 ~ 12-15）核销 ' + finAmt(c.cur) + '（= 财务统计「优惠抵扣」）' },
     statuses:[['全部', c.all], ['进行中', c.on], ['已结束', c.end], ['已停用', c.off]],
     fields:[
       { t:'search', ph:'优惠券名称 / 领取码', grow:true },
@@ -19999,9 +20195,12 @@ PAGES['ops-coupon'] = function(){
       { t:'dd', ph:'当前状态', opts:['进行中','已结束','已停用'], w:118 },
       { t:'dr', w:196 }
     ],
-    adv:[['优惠券名称'],['领取码'],['面额下限'],['面额上限'],
+    adv:[
+      ['面额下限'],
+      ['面额上限'],
       ['每人限领','sel',['1 张','2 张','3 张及以上'],'全部'],
-      ['发放方式','sel',CP_WAY,'全部'],['添加时间','sel',['今天','近 7 天','近 30 天'],'全部']],
+      ['添加时间','sel',['今天','近 7 天','近 30 天'],'全部']
+    ],
     actions:[['primary','新建优惠券','plus','新建优惠券','cpnew']],
     stageRows:function(i){
       var map = [null, '进行中', '已结束', '已停用'];
@@ -20034,8 +20233,8 @@ PAGES['ops-coupon'] = function(){
         '<button class="ml-tx" data-cp="del" data-id="' + r.id + '">删除</button></div>';
     },
     pagerInfo:function(){
-      return '共 <b>' + c.all + '</b> 张优惠券<span class="gap"></span>进行中 <b>' + c.on +
-        '</b> 张 · 累计发放 <b>' + c.got.toLocaleString() + '</b> 张 · 本期核销 <b>' + finAmt(c.cur) + '</b>';
+      return '累计发放 <b>' + c.got.toLocaleString() + '</b> 张<span class="gap"></span>' +
+        '本期（12-01 ~ 12-15）核销 <b>' + finAmt(c.cur) + '</b>（= 财务统计「优惠抵扣」）';
     }
   });
 };
@@ -20260,17 +20459,16 @@ PAGES['ops-banner'] = function(){
   return listPage({
     title:'轮播图管理', crumb:'运营 / 内容管理 / 轮播图', count:all,
     pageCls:'bn-page',
-    lead:{ t:'官网首页轮播图',
-      d:'共 ' + all + ' 张 · 电脑端 1920×580 / 手机端 375×200 · 按语言分套维护，同位置内按序号投放' },
     statuses:tabs, defaultTab:0,
     fields:[
       { t:'search', ph:'图片标题 / 备注', grow:true },
       { t:'dd', ph:'投放位置', opts:[{ v:'pc', t:'电脑端' }, { v:'mb', t:'手机端' }], w:126 },
       { t:'dd', ph:'语言', opts:BN_LANG.map(function(l){ return { v:l[0], t:l[1] }; }), w:138 }
     ],
-    adv:[['图片标题'],['链接地址'],['备注'],
-      ['序号','num'],['投放位置','sel',[{ v:'pc', t:'电脑端' }, { v:'mb', t:'手机端' }],'全部'],
-      ['语言','sel',BN_LANG.map(function(l){ return { v:l[0], t:l[1] }; }),'全部']],
+    adv:[
+      ['链接地址'],
+      ['序号','num']
+    ],
     actions:[['primary','新增','plus','新增轮播图','bnnew']],
     stageRows:function(i){
       var lang = BN_LANG[i] ? BN_LANG[i][0] : 'zh-CN';
@@ -20297,8 +20495,9 @@ PAGES['ops-banner'] = function(){
         '<button class="ml-tx" data-bn="del" data-id="' + r.id + '">删除</button></div>';
     },
     pagerInfo:function(){
-      return '共 <b>' + all + '</b> 张轮播图（' + BN_LANG.length + ' 种语言）<span class="gap"></span>' +
-        '电脑端 <b>' + pcN + '</b> 张 · 手机端 <b>' + (all - pcN) + '</b> 张';
+      return '共 <b>' + all + '</b> 张轮播图<span class="gap"></span>电脑端 <b>' + pcN + '</b> 张（' +
+        BN_POS.pc[1] + '×' + BN_POS.pc[2] + '）· 手机端 <b>' + (all - pcN) + '</b> 张（' +
+        BN_POS.mb[1] + '×' + BN_POS.mb[2] + '）<span class="gap"></span>按语言分套维护，同位置内按序号投放';
     }
   });
 };
@@ -20531,19 +20730,14 @@ PAGES['ops-copy'] = function(){
   return listPage({
     title:'文案管理', crumb:'运营 / 内容管理 / 文案', count:c.all,
     pageCls:'copy-page',
-    lead:{ t:'官网静态文案',
-      d:'共 ' + c.all + ' 条 · 启用 ' + c.on + ' / 停用 ' + c.off +
-        ' · 日语、越南语站点当前复用英文文案' },
     statuses:tabs, defaultTab:0,
     fields:[
       { t:'search', ph:'文案内容 / 位置编码', grow:true },
       { t:'dd', ph:'启用状态', opts:['启用','停用'], w:118 },
-      { t:'dd', ph:'所属分组', opts:COPY_GRP.map(function(g){ return { v:g[0], t:g[1] }; }), w:132 }
+      { t:'dd', ph:'所属分组', opts:COPY_GRP.map(function(g){ return { v:g[0], t:g[1] }; }), w:132 },
+      { t:'dd', ph:'更新时间', opts:['1天内','3天内','5天内','一周内','一月内'], w:126 }
     ],
-    adv:[['位置编码'],['中文文案'],['英文文案'],
-      ['启用状态','sel',['启用','停用'],'全部'],
-      ['所属分组','sel',COPY_GRP.map(function(g){ return { v:g[0], t:g[1] }; }),'全部'],
-      ['更新时间','sel',['1天内','3天内','5天内','一周内','一月内'],'全部']],
+    noAdv:true,
     stageRows:function(i){
       var g = COPY_GRP[i] ? COPY_GRP[i][0] : 'home';
       return COPY.filter(function(r){ return r.grp === g; })
@@ -20570,7 +20764,8 @@ PAGES['ops-copy'] = function(){
     pagerInfo:function(){
       var last = COPY.slice().sort(function(a, b){ return a.t < b.t ? 1 : -1; })[0];
       return '共 <b>' + c.all + '</b> 条文案 · 启用 <b>' + c.on + '</b> · 停用 <b>' + c.off +
-        '</b><span class="gap"></span>最近更新 <b>' + (last ? last.t : '—') + '</b>';
+        '</b><span class="gap"></span>最近更新 <b>' + (last ? last.t : '—') + '</b>' +
+        '<span class="gap"></span>日语、越南语站点当前复用英文文案';
     }
   });
 };
@@ -20909,14 +21104,15 @@ PAGES['sys-role'] = function(){
   return listPage({
     title:'权限管理', crumb:'系统 / 权限管理', count:rows.length,
     pageCls:'pr-page',
-    lead:{ t:'角色权限', d:'5 个角色 · 按页面授予「查看 / 操作」· 跨部门默认只读，系统模块只对超级管理员开放' },
     statuses:[['全部','5'],['业务角色','4'],['系统角色','1']], defaultTab:0,
     fields:[
       { t:'search', ph:'角色名称 / 权限说明', grow:true },
       { t:'dd', ph:'角色类型', opts:['业务角色','系统角色'], w:136 }
     ],
-    adv:[['角色名称'],['可编辑模块','sel',['代购','仓库','集运','会员','财务','运营'],'全部模块'],
-      ['最近修改','sel',['今天','近 7 天','近 30 天'],'全部']],
+    adv:[
+      ['可编辑模块','sel',['代购','仓库','集运','会员','财务','运营'],'全部模块'],
+      ['最近修改','sel',['今天','近 7 天','近 30 天'],'全部']
+    ],
     actions:[['ghost','导出权限表','download','权限表已导出，可在下载中心查看','prexport']],
     stageRows:function(i){
       if (i === 1) return rows.filter(function(r){ return r.rk !== 'admin'; });
@@ -20938,8 +21134,8 @@ PAGES['sys-role'] = function(){
       return '<div class="ml-acts"><button class="ml-tx pri" data-pr="edit" data-rk="' + r.rk + '">编辑权限</button></div>';
     },
     pagerInfo:function(){
-      return '共 <b>' + rows.length + '</b> 个角色<span class="gap"></span>' +
-        '跨部门默认 <b>只读</b>（可见不可改）· 系统模块仅 <b>超级管理员</b> 可见';
+      return '按页面授予 <b>查看 / 操作</b><span class="gap"></span>' +
+        '跨部门默认 <b>只读</b>（可见不可改）· 系统模块仅 <b>超级管理员</b> 开放';
     }
   });
 };
@@ -21106,9 +21302,6 @@ PAGES['sys-user'] = function(){
   return listPage({
     title:'账号管理', crumb:'系统 / 账号管理', count:all,
     pageCls:'ua-page',
-    lead:{ t:'员工账号', d:'共 ' + all + ' 个账号 · 启用 ' + on + ' / 禁用 ' + off +
-      ' · 采购 ' + uaCount('buyer') + ' / 仓管 ' + uaCount('warehouse') + ' / 运营 ' + uaCount('ops') +
-      ' / 财务 ' + uaCount('finance') + ' / 管理员 ' + uaCount('admin') },
     statuses:[['全部', all], ['启用', on], ['禁用', off]], defaultTab:0,
     fields:[
       { t:'search', ph:'用户名 / 姓名', grow:true },
@@ -21116,10 +21309,10 @@ PAGES['sys-user'] = function(){
       { t:'dd', ph:'状态', opts:['启用','禁用'], w:112 },
       { t:'dr', w:196 }
     ],
-    adv:[['用户名'],['姓名'],['最近登录','sel',['今天','近 7 天','近 30 天'],'全部'],
-      ['添加时间','sel',['今天','近 7 天','近 30 天','更早'],'全部'],
-      ['角色','sel',Object.keys(ROLES).map(function(k){ return ROLES[k].label; }),'全部'],
-      ['状态','sel',['启用','禁用'],'全部']],
+    adv:[
+      ['最近登录','sel',['今天','近 7 天','近 30 天'],'全部'],
+      ['添加时间','sel',['今天','近 7 天','近 30 天','更早'],'全部']
+    ],
     actions:[['primary','新增账号','plus','新增账号','uanew'],['ghost','导出账号','download','账号列表已导出','uaexport']],
     stageRows:function(i){
       if (i === 1) return rows.filter(function(a){ return a.st === '启用'; });
@@ -21146,8 +21339,10 @@ PAGES['sys-user'] = function(){
         '<button class="ml-tx" data-ua="del" data-id="' + a.id + '">删除</button></div>';
     },
     pagerInfo:function(){
-      return '共 <b>' + all + '</b> 个账号<span class="gap"></span>启用 <b>' + on + '</b> · 禁用 <b>' + off +
-        '</b> · 最近登录 <b>' + (rows[0] ? rows[0].ll : '—') + '</b>';
+      var ll = rows.reduce(function(a, b){ return (!a || b.ll > a) ? b.ll : a; }, '');
+      return '采购 <b>' + uaCount('buyer') + '</b> · 仓管 <b>' + uaCount('warehouse') + '</b> · 运营 <b>' +
+        uaCount('ops') + '</b> · 财务 <b>' + uaCount('finance') + '</b> · 管理员 <b>' + uaCount('admin') +
+        '</b><span class="gap"></span>最近登录 <b>' + (ll || '—') + '</b>';
     }
   });
 };
@@ -21265,18 +21460,15 @@ PAGES['sys-log'] = function(){
   return listPage({
     title:'操作日志', crumb:'系统 / 操作日志', count:all,
     pageCls:'lg-page',
-    lead:{ t:'操作日志', d:'共 ' + all + ' 条 · 成功 ' + ok + ' / 失败 ' + fail +
-      ' · 只增不改，保留 180 天（数据截至 ' + (LOG[0] ? LOG[0].t : finNow()) + '）' },
     statuses:[['全部', all], ['成功', ok], ['失败', fail]], defaultTab:0,
     fields:[
       { t:'search', ph:'操作人 / 操作对象 / 内容', grow:true },
       { t:'dd', ph:'模块', opts:['系统','代购','仓库','集运','会员','财务','运营','登录'], w:118 },
       { t:'dd', ph:'结果', opts:['成功','失败'], w:104 },
-      { t:'dr', w:196 }
+      { t:'dr', w:196 },
+      { t:'search', ph:'来源 IP', w:132 }
     ],
-    adv:[['操作人'],['操作对象'],['操作内容'],['来源 IP'],
-      ['模块','sel',['系统','代购','仓库','集运','会员','财务','运营','登录'],'全部'],
-      ['结果','sel',['成功','失败'],'全部']],
+    noAdv:true,
     actions:[['ghost','导出日志','download','操作日志已导出（含变更明细）','lgexport']],
     stageRows:function(i){
       if (i === 1) return rows.filter(function(r){ return r.res === '成功'; });
@@ -21300,8 +21492,8 @@ PAGES['sys-log'] = function(){
       return '<div class="ml-acts"><button class="ml-tx pri" data-lg="' + r.no + '">详情</button></div>';
     },
     pagerInfo:function(){
-      return '共 <b>' + all + '</b> 条日志<span class="gap"></span>失败 <b>' + fail +
-        '</b> 条 · 覆盖模块 <b>8</b> 个 · 保留 <b>180</b> 天';
+      return '只增不改<span class="gap"></span>覆盖模块 <b>8</b> 个 · 保留 <b>180</b> 天' +
+        '<span class="gap"></span>数据截至 <b>' + (LOG[0] ? LOG[0].t : finNow()) + '</b>';
     }
   });
 };
@@ -23165,7 +23357,7 @@ function piProd(r){
 function piId(r){
   return '<div class="pi-order"><span class="id">' + r.id + '</span>' +
     '<a data-piord="' + r.id + '" title="查看所属代购订单 ' + r.ono + '（采购单号 ' + r.po + '）">' + r.ono + '</a>' +
-    '<span class="exp" title="快递单号 ' + (r.exp === '-' ? '未生成' : r.exp) + '">运单 ' +
+    '<span class="way" title="快递单号 ' + (r.exp === '-' ? '未生成' : r.exp) + '">运单 ' +
       (r.exp === '-' ? '-' : r.exp) + '</span>' +
     '<span class="upd">更新 ' + r.upd.slice(5) + '</span></div>';
 }
@@ -23240,11 +23432,11 @@ PAGES['po-issue'] = function(){
     ],
     advW:640,
     adv:[
-      ['问题编号','text',[],'',''], ['商品名称','text',[],'',''], ['用户ID','text',[],'',''],
+      ['商品名称','text',[],'',''],
+      ['用户ID','text',[],'',''],
       ['采购员','sel',['欧阳辉宏','苏轼岩','许知远','陈韵如','李沐白'],'',''],
-      ['快递单号','text',[],'',''], ['采购单号','text',[],'',''],
-      ['客户留言','text',[],'',''],
-      ['所属仓库','sel',['上海仓','深圳仓','福建仓','辽宁仓'],'','']
+      ['快递单号','text',[],'',''],
+      ['客户留言','text',[],'','']
     ],
     bulk:['批量标记已处理','批量提醒客户'],
     actions:[['ghost','问题类型设置','settings','问题类型与代购订单「问题商品」弹窗同源：换货 / 需要补款 / 预售 / 退货']],
@@ -23759,14 +23951,10 @@ PAGES['po-cart'] = function(){
       { t:'search', ph:'商品名称', w:132 },
       { t:'search', ph:'商品ID', w:122 },
       { t:'dd', ph:'是否失效', opts:['正常','已失效'], w:104 },
-      { t:'dddr', ph:'添加时间', opts:['添加时间','更新时间'], ph2:['开始时间','结束时间'], ddw:96, drw:206 }
+      { t:'dddr', ph:'添加时间', opts:['添加时间','更新时间'], ph2:['开始时间','结束时间'], ddw:96, drw:206 },
+      { t:'search', ph:'价格区间', w:112 }
     ],
-    advW:600,
-    adv:[
-      ['用户ID','text',[],'',''], ['用户昵称','text',[],'',''], ['商品名称','text',[],'',''],
-      ['商品ID','text',[],'',''], ['是否失效','sel',['正常','已失效'],'',''],
-      ['价格区间','text',[],'',''], ['添加时间','text',[],'',''], ['更新时间','text',[],'','']
-    ],
+    noAdv:true,
     bulk:['批量失效','批量删除'],
     help:'购物车商品 = 用户加购但尚未下单的商品，下单后转入代购订单。商品单价、商品 ID 与代购订单同源，国内运费按件预估（下单时整单合并 30 元/单）。',
     minW:true, freeze:2, actSticky:true, actW:120, cls:'ca-tbl', noMore:true,
@@ -24478,11 +24666,14 @@ PAGES['assign'] = function(){
     ],
     advW:620,
     adv:[
-      ['采购仓','sel',['上海仓','深圳仓','福建仓','辽宁仓'],'','',1],
-      ['商品编号','text',[],'',''], ['订单号','text',[],'',''], ['采购单号','text',[],'',''],
-      ['快递单号','text',[],'',''], ['用户ID','text',[],'',''], ['用户名','text',[],'',''],
-      ['收货人','text',[],'',''], ['收货人手机号','text',[],'',''], ['收货人邮箱','text',[],'',''],
-      ['用户手机号','text',[],'',''], ['支付单号','text',[],'',''],
+      ['采购单号','text',[],'',''],
+      ['快递单号','text',[],'',''],
+      ['用户ID','text',[],'',''],
+      ['收货人','text',[],'',''],
+      ['收货人手机号','text',[],'',''],
+      ['收货人邮箱','text',[],'',''],
+      ['用户手机号','text',[],'',''],
+      ['支付单号','text',[],'',''],
       ['商品类型','sel',prodTypeOpts(),'','']
     ],
     bulk:['重新分配采购员'],
@@ -24628,9 +24819,11 @@ PAGES['task-stat'] = function(){
     ],
     advW:588,
     adv:[
-      ['采购员ID','text',[],'',''], ['订单任务量','text',[],'',''],
-      ['商品件数','text',[],'',''], ['商品SKU数量','text',[],'',''],
-      ['已采购数量','text',[],'',''], ['未采购数量','text',[],'','']
+      ['订单任务量','text',[],'',''],
+      ['商品件数','text',[],'',''],
+      ['商品SKU数量','text',[],'',''],
+      ['已采购数量','text',[],'',''],
+      ['未采购数量','text',[],'','']
     ],
     help:'任务范围 = 代购订单「已付款 / 采购中 / 已采购」的商品件；未付款（还没付款，谈不上派单）、已取消、已退货不计入任务，因此「订单任务量」会小于采购员管理的「负责订单数」（后者含全部订单）。归属按件算：改派过的件跟新采购员，其余跟订单采购员。已采购 = 已生成采购单的件数，未采购 = 已付款尚未生成采购单的件数，完成率 = 已采购 / 商品件数。同一订单若拆给多个采购员，各自都计入订单任务量，所以合计可能大于订单总数。',
     minW:true, freeze:2, actSticky:true, actW:100, cls:'tk-tbl', noMore:true,
@@ -25226,9 +25419,8 @@ PAGES['buyer'] = function(){
     ],
     advW:600,
     adv:[
-      ['采购员ID','text',[],'',''], ['用户名','text',[],'',''],
-      ['绑定平台','sel',PF_LIST,'',''], ['绑定店铺数','text',[],'',''],
-      ['负责订单数','text',[],'',''], ['添加时间','text',[],'','']
+      ['绑定店铺数','text',[],'',''],
+      ['负责订单数','text',[],'','']
     ],
     actions:[['primary','添加采购员','plus','']],
     bulk:['批量删除采购员'],
@@ -25258,14 +25450,10 @@ PAGES['shop'] = function(){
       { t:'search', ph:'采购员 / UID', w:146 },
       { t:'search', ph:'店铺名称', w:146 },
       { t:'dd', ph:'绑定平台', opts:PF_LIST, w:118 },
-      { t:'dddr', ph:'绑定时间', opts:['绑定时间'], ph2:['开始日期','结束日期'], ddw:96, drw:206 }
+      { t:'dddr', ph:'绑定时间', opts:['绑定时间'], ph2:['开始日期','结束日期'], ddw:96, drw:206 },
+      { t:'search', ph:'店铺数量', w:112 }
     ],
-    advW:600,
-    adv:[
-      ['采购员ID','text',[],'',''], ['采购员用户名','text',[],'',''],
-      ['店铺名称','text',[],'',''], ['绑定平台','sel',PF_LIST,'',''],
-      ['店铺数量','text',[],'',''], ['绑定时间','text',[],'','']
-    ],
+    noAdv:true,
     actions:[['primary','添加店铺','plus','']],
     help:'店铺必须挂在采购员已绑定的平台下，同一平台下店铺名称不可重复，一家店铺同一时间只属于一位采购员。点标签上的 × 可单独解绑。',
     minW:true, freeze:2, actSticky:true, actW:96, cls:'sh-tbl', noMore:true,
@@ -25294,11 +25482,7 @@ PAGES['platform'] = function(){
       { t:'dd', ph:'绑定平台', opts:PF_LIST, w:118 },
       { t:'dddr', ph:'绑定时间', opts:['绑定时间'], ph2:['开始日期','结束日期'], ddw:96, drw:206 }
     ],
-    advW:600,
-    adv:[
-      ['采购员ID','text',[],'',''], ['采购员用户名','text',[],'',''],
-      ['绑定平台','sel',PF_LIST,'',''], ['绑定时间','text',[],'','']
-    ],
+    noAdv:true,
     actions:[['primary','添加平台','plus','']],
     help:'一位采购员可开通多个平台，同一平台对同一采购员只能绑定一次；平台下还有店铺时不能解除绑定。',
     minW:true, freeze:2, actSticky:true, actW:96, cls:'bp-tbl', noMore:true,
@@ -25545,6 +25729,7 @@ function bymHTML(){
   if (BYM_MODE === 'lv-add' || BYM_MODE === 'lv-edit') return lvFormHTML();
   if (BYM_MODE === 'lv-del') return lvDelHTML();
   if (BYM_MODE === 'fl-pass' || BYM_MODE === 'fl-rej' || BYM_MODE === 'fl-view') return flFormHTML();
+  if (BYM_MODE === 'fl-rej-bulk') return flBulkRejHTML();
   if (BYM_MODE === 'st-pay') return stPayHTML(BYM_CTX);
   if (BYM_MODE === 'rf-pass' || BYM_MODE === 'rf-rej' || BYM_MODE === 'rf-view') return rfFormHTML();
   if (BYM_MODE === 'fa-add' || BYM_MODE === 'fa-edit') return faFormHTML();
@@ -25747,6 +25932,7 @@ function bymSave(){
   if (BYM_MODE === 'lv-add' || BYM_MODE === 'lv-edit') return lvSave();
   if (BYM_MODE === 'lv-del') return lvDelSave();
   if (BYM_MODE === 'fl-pass' || BYM_MODE === 'fl-rej' || BYM_MODE === 'fl-view') return flSave();
+  if (BYM_MODE === 'fl-rej-bulk') return flSaveBulkRej();
   if (BYM_MODE === 'st-pay') return stPaySave();
   if (BYM_MODE === 'rf-pass' || BYM_MODE === 'rf-rej' || BYM_MODE === 'rf-view') return rfSave();
   if (BYM_MODE === 'fa-add' || BYM_MODE === 'fa-edit') return faSave();
@@ -25875,10 +26061,10 @@ function bindBP(){
   });
 }
 
-/* ================= 运营 · 评论统计 =================
-   评论（Review）与意见反馈（Feedback）走同一份流水：
-   首页「评论统计」只读聚合（今日新增 / 中差评 / 删评 / 改评 + 近 15 天趋势），
-   点「更多」进本页看逐条明细；两处数字都来自 REV_ALL，不各存一份。 */
+/* ================= 运营 · 用户洞察 =================
+   评论（Review）与意见反馈（Feedback）走同一份流水（REV_ALL）：
+   首页「用户洞察」只读聚合（今日新增 / 中差评 / 删评 / 改评 + 近 15 天趋势），
+   点「更多」进本页看洞察清单；两处数字都来自 REV_ALL，不各存一份。 */
 var REV_TODAY = POS.base[1];                 /* 2026-12-15，与首页「更新于」同一天 */
 var REV_FROM  = addDays(REV_TODAY, -14);
 var REV_OPS   = ['刘欣', '何娟', '高扬', '于婷', '蓝若飞'];
@@ -25907,15 +26093,32 @@ var REV_USERS = (function(){
 var RV_TXT = {
   5: ['包装很仔细，商品和描述一致，物流比预期快。', '东西质感比想象中好，下次还会回购。',
       '合箱后体积小了不少，运费也省了一笔。', '客服回复很快，改地址当天就处理好了。',
-      '手感和颜色都很好，送人很合适。', '第二次买了，品控一直很稳。'],
+      '手感和颜色都很好，送人很合适。', '第二次买了，品控一直很稳。',
+      '合箱之后运费比单发便宜不少，很划算。', '客服很耐心，问题当天就解决了。',
+      '发货很快，一周内就清关到了，比预计早两天。', '物流更新很及时，每个节点都能看到。'],
   4: ['东西不错，就是外箱有一点压痕。', '整体满意，发货比预计晚了一天。',
-      '实物和图片基本一致，细节还能再打磨。', '包装挺用心，物流信息更新稍慢。'],
+      '实物和图片基本一致，细节还能再打磨。', '包装挺用心，物流信息更新稍慢。',
+      '外箱结实，边角都做了保护，收到一点没磕。', '物流比预计快，清关也顺利。',
+      '运费比预想的低，合箱确实省钱。', '售后响应快，补发的配件三天就到了。'],
   3: ['商品还行，包装比较简陋，希望改进。', '款式可以，做工细节一般。',
-      '尺码偏小，建议详情页写清楚。', '用了两天，暂时没发现问题。'],
+      '尺码偏小，建议详情页写清楚。', '用了两天，暂时没发现问题。',
+      '衣服偏小一码，建议按实测尺寸选。', '颜色比图片深一些，其他都还好。',
+      '外箱有点扁，里面的盒子角磕了一点。', '实物和图片有轻微色差，可以接受。',
+      '实物颜色和详情页差了一点，不影响使用。'],
   2: ['收到时盒角破了，里面有一点划痕。', '色差比图片明显，沟通后才给处理。',
-      '配件少了一个，补发等了一周。'],
+      '配件少了一个，补发等了一周。',
+      '收到的配件少了一件，补发申请一直没通过。',
+      '账单里多出一项附加费，事先没人说明。',
+      '运费比报价高了不少，问客服才说是燃油涨了。',
+      '货到港后清关停了五天，一点消息都没有。',
+      '版型和详情页画的不一样，上身效果差很多。'],
   1: ['漏发配件，联系两次才回复。', '物流卡了一周没更新，体验很差。',
-      '和描述差距太大，已经申请退货。']
+      '和描述差距太大，已经申请退货。',
+      '客服第一次回复太慢，第二天才有人跟进。',
+      '物流信息一周没更新，问了几次才说在清关。',
+      '偏远地区附加费重复收了两次，希望核对。',
+      '超规费和偏远费一起收了，事前没有提示。',
+      '问了客服三次才给处理，体验一般。']
 };
 var FB_TXT = [
   ['功能建议', '希望合箱时能看到体积重和实重的对比，方便判断要不要拆箱。'],
@@ -25929,7 +26132,18 @@ var FB_TXT = [
   ['使用体验', '导出表格默认是英文表头，能不能记住上次的选择？'],
   ['其他', '发票怎么开？找了半天没看到入口。'],
   ['其他', '想给包裹加保价，页面上没找到这个选项。'],
-  ['账号相关', '换了手机号之后登录不上，验证码一直收不到。']
+  ['账号相关', '换了手机号之后登录不上，验证码一直收不到。'],
+  ['价格费用', '燃油附加费涨了之后总价高了不少，能不能先给个预估？'],
+  ['价格费用', '同一票货既收了偏远又收了超规，两项加起来比运费还高。'],
+  ['价格费用', '能不能在结算页列一下运费是怎么算出来的？'],
+  ['功能建议', '希望账单能按月导出 Excel，字段自己勾选。'],
+  ['功能建议', '导出的表格能不能加一列渠道？现在要手工补。'],
+  ['使用体验', '小程序首页只有下单，查物流还要跳回网页。'],
+  ['物流时效', '包裹在清关环节停了六天，没有任何更新。'],
+  ['功能建议', '小程序里能不能直接看每个包裹到哪了？'],
+  ['使用体验', '手机上看列表要左右滑，字段挤在一起看不清。'],
+  ['使用体验', '手机上导出按钮被挡住了，滚动条很难点。'],
+  ['使用体验', '导出的表头能不能固定中文？每次都要手动改。']
 ];
 /* 每天条数：最后一位是今天，和首页「今日新增 54 / 67」对得上 */
 var RV_CNT = [41,47,53,44,58,51,46,49,55,43,52,48,57,50,54];
@@ -25949,27 +26163,16 @@ function revGen(){
         var u  = [po.un, po.uid];
         var hsh = (i * 29 + d * 17) % 100;
         var rate = hsh < 74 ? 5 : hsh < 92 ? 4 : hsh < 97 ? 3 : hsh < 99 ? 2 : 1;
-        var prod, text;
-        if (kind === 'Review'){
-          var gi = po.list[(i + d) % po.list.length];
-          prod = PRODS[gi.pid].n;
-          text = RV_TXT[rate][(i + d) % RV_TXT[rate].length];
-        } else {
-          var fb = FB_TXT[(i * 5 + d) % FB_TXT.length];
-          prod = fb[0];
-          text = fb[1];
-        }
         var t = dstr + ' ' + pad2(8 + (i * 5 + d * 3) % (isToday ? 7 : 12)) + ':' +
           pad2((i * 17 + d * 11) % 60);
         var st = '展示中', delAt = '', editAt = '', edN = 0;
 
         if (isToday){
-          /* 今日四个数字与首页一一对应：Review 新增 54 / 中差评 2 / 删评 4 / 改评 24；
-             Feedback 新增 67 / 中差评 1 / 删评 10 */
+          /* 今日四个数字与首页一一对应：Review 新增 54 / 中差评 1 / 删评 4 / 改评 24；
+             Feedback 新增 67 / 中差评 1 / 删评 10；全库中差评合计 124 条（与洞察页指标同源） */
           if (kind === 'Review'){
             rate = (i % 7 === 4) ? 4 : 5;
             if (i === 3) rate = 3;
-            if (i === 17) rate = 2;
             if (i === 1 || i === 12 || i === 27 || i === 41){
               st = '已删除'; delAt = revAddMin(t, 18 + i % 23);
             } else if (rate <= 3 || i === 9 || i === 33) st = '待处理';
@@ -25989,6 +26192,17 @@ function revGen(){
           if (i % 4 === 0 && st !== '已删除'){ editAt = revAddMin(t, 18 + i % 52); edN = 1 + i % 3; }
         }
 
+        /* 文案在 rate 定稿之后再取：否则今日覆写成 4 星的那几条会挂着 1 星的原话 */
+        var prod, text;
+        if (kind === 'Review'){
+          var gi = po.list[(i + d) % po.list.length];
+          prod = PRODS[gi.pid].n;
+          text = RV_TXT[rate][(i + d) % RV_TXT[rate].length];
+        } else {
+          var fb = FB_TXT[(i * 5 + d) % FB_TXT.length];
+          prod = fb[0];
+          text = fb[1];
+        }
         out.push({
           no: (kind === 'Review' ? 'RV' : 'FB') + dstr.replace(/-/g, '') + String(100 + i + 1).slice(-3),
           kind: kind, kindT: kind === 'Review' ? '商品评价' : '意见反馈',
@@ -26009,85 +26223,8 @@ function revGen(){
 }
 var REV_ALL = revGen();
 
-/* ---------- AI 客户之声（VOC）：原型里的「聚类结果」
-   真实系统这里是 LLM 对 1,656 条文本做主题聚类 + 情感分类，按维度各取 Top1；
-   提及次数是簇命中条数（一条文本可命中多个簇，所以三数之和小于总条数）。 */
-var RV_VOC = [
-  { k:'pain', tag:'痛点 Top1', t:'运费及附加费计算不透明', q:45,
-    d:'合箱后的仓储费计算方式没看懂，希望出个示例。' },
-  { k:'sug', tag:'建议 Top1', t:'希望支持批量导出 Excel 或自定义账单', q:32,
-    d:'导出表格默认是英文表头，能不能记住上次的选择？' },
-  { k:'good', tag:'好评 Top1', t:'包装完好，无破损', q:112,
-    d:'包装很仔细，商品和描述一致，物流比预期快。' }
-];
-/* 由上面三条 Top1 推出来的动作建议：层级、优先级、对应影响面 */
-var RV_VOC_OPT = [
-  { t:'结算页把「运费构成」拆开给人看',
-    d:'燃油、偏远、超规逐项列出并标注计算口径，页脚挂一个「本单怎么算的」示例；先把 45 条「算不清」的投诉按解释类工单兜住。',
-    pri:'P0', cls:'', k:'45 条痛点' },
-  { t:'账单导出做成可配置模板',
-    d:'支持 Excel / CSV 选字段、存常用模板，并记住上次的选择；财务要全字段、运营要精简版，一次配置两边复用。',
-    pri:'P1', cls:'p1', k:'32 条诉求' },
-  { t:'把「包装无破损」写进作业标准',
-    d:'外箱五层瓦楞 + 边角护角 + 易碎品单独分区，把 112 条好评背后的做法固化，而不是靠个人手感。',
-    pri:'P2', cls:'p2', k:'112 条好评' }
-];
-function rvVocItemHTML(it){
-  return '<div class="rv-voc-it ' + it.k + '">' +
-    '<span class="rv-voc-tag">' + it.tag + '</span>' +
-    '<div class="rv-voc-tx" title="' + it.t + '">' + it.t + '</div>' +
-    '<div class="rv-voc-d" title="' + it.d + '">原文「' + it.d + '」</div>' +
-    '<div class="rv-voc-q">提及 <b>' + it.q + '</b> 次</div></div>';
-}
-function rvVocGenHTML(){
-  return '<div class="rv-voc-gen">' +
-    '<div class="rv-voc-gen-hd">' + AI_ICO + '<b>已生成 3 条产品优化建议</b><span class="sp"></span>' +
-      '<em>按影响面排序 · 依据近 15 天 ' + REV_ALL.length.toLocaleString() + ' 条文本</em></div>' +
-    RV_VOC_OPT.map(function(o, i){
-      return '<div class="rv-opt"><i class="rv-opt-i">' + (i + 1) + '</i>' +
-        '<div class="rv-opt-bd"><div class="rv-opt-t">' + o.t + '</div>' +
-        '<div class="rv-opt-d">' + o.d + '</div></div>' +
-        '<div class="rv-opt-m"><span class="rv-opt-pri ' + o.cls + '">' + o.pri + '</span>' +
-        '<span class="rv-opt-k">' + o.k + '</span></div></div>';
-    }).join('') + '</div>';
-}
-function rvVocHTML(){
-  return '<div class="rv-voc">' +
-    '<div class="rv-voc-hd">' + AI_ICO + '<b>AI 客户之声洞察</b><span class="sub">近 15 天 ' +
-      REV_ALL.length.toLocaleString() + ' 条评论与反馈 · 三个维度各取 Top1</span><span class="sp"></span>' +
-      '<button class="rv-voc-btn" data-rvocgen="1">' + AI_ICO + '一键生成产品优化建议</button></div>' +
-    '<div class="rv-voc-bd">' + RV_VOC.map(rvVocItemHTML).join('') + '</div>' +
-    '</div>';
-}
-var RV_VOC_T = null;
-/* 生成 / 收起：就地展开，不新开弹窗，免得离开列表语境 */
-function rvVocGo(btn){
-  var card = btn.closest('.rv-voc');
-  if (!card) return;
-  var gen = card.querySelector('.rv-voc-gen');
-  if (gen){
-    gen.parentNode.removeChild(gen);
-    btn.classList.remove('on');
-    btn.removeAttribute('data-going');
-    btn.innerHTML = AI_ICO + '一键生成产品优化建议';
-    return;
-  }
-  if (btn.dataset.going) return;
-  btn.dataset.going = '1';
-  btn.classList.add('load');
-  btn.innerHTML = AI_ICO + 'AI 正在归纳…';
-  RV_VOC_T = setTimeout(function(){
-    RV_VOC_T = null;
-    btn.classList.remove('load');
-    btn.removeAttribute('data-going');
-    if (!document.body.contains(card)) return;      /* 等这 0.6 秒里切了页 */
-    btn.classList.add('on');
-    btn.innerHTML = AI_ICO + '收起优化建议';
-    card.insertAdjacentHTML('beforeend', rvVocGenHTML());
-  }, 620);
-}
-
-/* 首页聚合：今日新增 / 中差评 / 删评 / 改评 + 近 15 天每日新增（画迷你柱） */
+/* 首页聚合：今日新增 / 中差评 / 删评 / 改评 + 近 15 天每日新增（画迷你柱）
+   与洞察页同源：都从这里取 REV_ALL，不再各算一套 */
 function revHome(){
   var pack = function(kind){
     var rows = REV_ALL.filter(function(x){ return x.kind === kind; });
@@ -26107,198 +26244,872 @@ function revHome(){
   };
   return { rv: pack('Review'), fb: pack('Feedback') };
 }
-function revStars(n, big){
-  var h = '<span class="rv-stars' + (big ? ' lg' : '') + '" title="' + n + ' 星">';
-  for (var i = 1; i <= 5; i++) h += '<i' + (i <= n ? '' : ' class="off"') + '>' + icon('star') + '</i>';
-  return h + '</span>';
+
+/* ================= 用户洞察（VOC） =================
+   同一份 REV_ALL（1,656 条商品评价 + 意见反馈）上做两层加工：
+   1) 每条文本打上「维度 / 情感」，供筛选与列表展示；
+   2) 按主题把同类声音聚成「洞察」——一条洞察带提及次数与最多 6 条代表样本。
+   洞察不是系统里的独立单据：它指的就是所引用的那几条真实流水，
+   所以编号直接用「代表评论号」（RV / FB），不另造一套编号体系。 */
+
+var INS_DIMS = ['商品质量','包装物流','平台功能','价格费用','客服体验'];
+/* 维度 → 承接角色 → 在岗人：角色只取系统里有的运营 / 采购员 / 仓库管理员 / 财务 / 管理员 */
+var INS_ROLE   = {'商品质量':'采购员','包装物流':'仓库管理员','平台功能':'运营','价格费用':'财务','客服体验':'运营'};
+var INS_ROLE_P = {'运营':'蓝若飞','采购员':'欧阳辉宏','仓库管理员':'何娟','财务':'高扬','管理员':'蓝若飞'};
+var INS_ROLES  = ['运营','采购员','仓库管理员','财务','管理员'];
+var INS_DIM_TYPE = {'商品质量':'商品优化','包装物流':'流程改进','平台功能':'系统需求','价格费用':'话术更新','客服体验':'话术更新'};
+var INS_DIM_EFF = {
+  '商品质量':'图文不符类提及下降 30%，退货率回落 1 个百分点',
+  '包装物流':'破损与时效类提及下降 40%，理赔件数同步下降',
+  '平台功能':'相关操作步骤由 2 步降到 1 步，同类咨询量减少 200 次/月',
+  '价格费用':'运费与附加费类咨询下降 30%，结算页跳失率下降 5%',
+  '客服体验':'首响 24h 内占比提升到 95%，二次追问率下降 20%'};
+/* 会员：编号 P + 六位，等级只有 V1 / V2 两档（V0 普通不发评价激励，V3 黑卡不进抽样） */
+function insP(uid){ return 'P' + (100000 + (uid || 0)); }
+function insLv(uid){ return (uid % 3 === 0) ? 'V2 会员' : 'V1 会员'; }
+var INS_ST_CLS = {'待分析':'s-wait','已标记洞察':'s-mark','已转待办':'s-task','跟进中':'s-follow','已验证':'s-done'};
+
+var INS_SEED = [
+  { tag:'包装无破损', dim:'包装物流', sent:'正面', kind:'Review', q:112, st:'已验证',
+    prod:'平台通用',
+    sum:'五层瓦楞 + 边角护角让「包装完好」成为最稳定的好评来源，破损提及连续下降。',
+    tx:['包装很仔细，商品和描述一致，物流比预期快。', '外箱结实，边角都做了保护，收到一点没磕。',
+        '包装挺用心，物流信息更新稍慢。', '易碎品用了五层纸箱加护角，开箱时完好无损。',
+        '两单合箱也塞了缓冲棉，里外都没有磕碰。', '玻璃杯包得很严实，气泡膜缠了两层。',
+        '外箱板很硬，长途空运过来也没有压变形。', '每个商品都单独套了袋，边角看不到一点折痕。'] },
+  { tag:'运费构成口径', dim:'价格费用', sent:'正面', kind:'Review', q:64, st:'已验证',
+    prod:'平台通用',
+    sum:'合箱减少首重与体积重，用户对「省了一笔运费」的感知最强，愿意主动复购。',
+    tx:['合箱后体积小了不少，运费也省了一笔。', '合箱之后运费比单发便宜不少，很划算。',
+        '运费比预想的低，合箱确实省钱。', '结算页把首重和续重分开列了，看得很明白。',
+        '体积重打了折，算下来比走快递便宜一半。'] },
+  { tag:'客服响应时效', dim:'客服体验', sent:'正面', kind:'Review', q:48, st:'已验证',
+    prod:'平台通用',
+    sum:'改地址、补资料等轻量诉求当天闭环，被用户直接写进好评原文。',
+    tx:['客服回复很快，改地址当天就处理好了。', '客服很耐心，问题当天就解决了。',
+        '售后响应快，补发的配件三天就到了。'] },
+  { tag:'运费构成口径', dim:'价格费用', sent:'负面', kind:'Review', q:45, st:'已标记洞察',
+    prod:'平台通用',
+    sum:'合箱后体积仍偏大、燃油与附加费叠加，结算页只给总数，用户无法核对每一笔。',
+    tx:['运费比报价高了不少，问客服才说是燃油涨了。', '超规费和偏远费一起收了，事前没有提示。',
+        '账单里多出一项附加费，事先没人说明。', '体积重按最长边算，一票货多收了两百多。',
+        '下单时显示免运费，结算又冒出操作费和偏远费。', '同一票货的计费重量和仓库称重对不上。',
+        '页面上只给一个总价，点开也没有任何明细。'] },
+  { tag:'美国空运时效', dim:'包装物流', sent:'正面', kind:'Review', q:40, st:'已验证',
+    prod:'平台通用',
+    sum:'空运专线 7–9 天签收，美东与澳洲线多次超预期，是拉新转化的关键卖点。',
+    tx:['发货很快，一周内就清关到了，比预计早两天。', '物流比预计快，清关也顺利。',
+        '物流更新很及时，每个节点都能看到。', '美东线九天就签收了，比页面承诺还快。'] },
+  { tag:'账单导出', dim:'平台功能', sent:'中性', kind:'Feedback', q:32, st:'已转待办',
+    prod:'平台通用',
+    sum:'财务要全字段、运营要精简版，当前只能一票一行手工复制，导出模板还存不下来。',
+    tx:['希望账单能按月导出 Excel，字段自己勾选。', '导出的表格能不能加一列渠道？现在要手工补。',
+        '导出表格默认是英文表头，能不能记住上次的选择？', '能不能支持按时间范围批量导出 PDF 账单？',
+        '导出时想自己选列，不需要每次导全字段。', '希望保存几个常用导出模板，月结时直接套用。',
+        '导出的金额和后台显示的合计差了分位，希望能对上。'] },
+  { tag:'图文与实物差异', dim:'商品质量', sent:'中性', kind:'Review', q:30, st:'待分析',
+    prod:'明制马面裙 汉服套装',
+    sum:'「尺码偏小、走线粗糙」反复出现，详情页缺少实测尺寸对照与细节特写。',
+    tx:['尺码偏小，建议详情页写清楚。', '款式可以，做工细节一般。',
+        '衣服偏小一码，建议按实测尺寸选。', '详情页没有裙长和腰围实测表，只能猜尺码。'] },
+  { tag:'包装无破损', dim:'包装物流', sent:'负面', kind:'Review', q:26, st:'已转待办',
+    prod:'宜兴紫砂西施壶 250ml',
+    sum:'雨季外箱压损与盒角磕碰集中出现，多发生在美西线与英国线的合箱单。',
+    tx:['收到时盒角破了，里面有一点划痕。', '外箱有点扁，里面的盒子角磕了一点。',
+        '商品还行，包装比较简陋，希望改进。'] },
+  { tag:'运费构成口径', dim:'平台功能', sent:'中性', kind:'Feedback', q:24, st:'已标记洞察',
+    prod:'平台通用',
+    sum:'用户希望看到「本单怎么算的」逐项示例，而不是一个总数，客服每天重复解释。',
+    tx:['合箱后的仓储费计算方式没看懂，希望出个示例。', '能不能在结算页列一下运费是怎么算出来的？',
+        '运费比上次贵了不少，希望下单前能看到渠道比价。',
+        '燃油附加费涨了之后总价高了不少，能不能先给个预估？',
+        '同一票货既收了偏远又收了超规，两项加起来比运费还高。'] },
+  { tag:'图文与实物差异', dim:'商品质量', sent:'中性', kind:'Review', q:22, st:'已验证',
+    prod:'真丝改良旗袍 中式连衣裙',
+    sum:'实物颜色偏深，用户希望详情页补自然光实拍与色卡对照，减少「图文不符」。',
+    tx:['颜色比图片深一些，其他都还好。', '实物和图片有轻微色差，可以接受。',
+        '实物颜色和详情页差了一点，不影响使用。'] },
+  { tag:'美国空运时效', dim:'包装物流', sent:'负面', kind:'Review', q:21, st:'待分析',
+    prod:'平台通用',
+    sum:'清关停留 5 天以上、末端派送无更新，用户第 3 天开始追问「货到哪了」。',
+    tx:['物流信息一周没更新，问了几次才说在清关。', '货到港后清关停了五天，一点消息都没有。',
+        '物流卡了一周没更新，体验很差。'] },
+  { tag:'运费构成口径', dim:'价格费用', sent:'负面', kind:'Review', q:18, st:'跟进中',
+    prod:'平台通用',
+    sum:'同一票货被同时收偏远与超规两项，解释口径与账单明细不一致。',
+    tx:['偏远地区附加费重复收了两次，希望核对。', '账单里多出一项附加费，事先没人说明。',
+        '运费比报价高了不少，问客服才说是燃油涨了。', '计费重比实际称重多了三公斤，多出来的运费没人解释。'] },
+  { tag:'客服响应时效', dim:'客服体验', sent:'负面', kind:'Review', q:18, st:'跟进中',
+    prod:'平台通用',
+    sum:'首响集中在 24 小时以上，用户第 2 次追问后才拿到处理方案。',
+    tx:['客服第一次回复太慢，第二天才有人跟进。', '问了客服三次才给处理，体验一般。',
+        '漏发配件，联系两次才回复。', '在线客服一直排队，转人工等了四十分钟。',
+        '工单提交后两天没人接，还是自己打电话催的。'] },
+  { tag:'移动端查物流', dim:'平台功能', sent:'中性', kind:'Feedback', q:16, st:'待分析',
+    prod:'平台通用',
+    sum:'查物流要登录两次，用户希望小程序首页直接按运单号查进度。',
+    tx:['能不能加一个按运单号查物流的小程序入口？现在要登录两次。',
+        '小程序里能不能直接看每个包裹到哪了？', '小程序首页只有下单，查物流还要跳回网页。',
+        '手机端查物流要先验证码登录，切出去再回来又要重新登。'] },
+  { tag:'配件漏发补发', dim:'商品质量', sent:'负面', kind:'Review', q:14, st:'已转待办',
+    prod:'紫砂功夫茶具套装',
+    sum:'配件漏发后补发周期长达一周，用户需二次催问才推进，履约完整度被反复扣分。',
+    tx:['配件少了一个，补发等了一周。', '收到的配件少了一件，补发申请一直没通过。',
+        '漏发配件，联系两次才回复。'] },
+  { tag:'移动端查物流', dim:'平台功能', sent:'负面', kind:'Feedback', q:13, st:'已验证',
+    prod:'平台通用',
+    sum:'在手机上打开列表，筛选条与表格互相挤压，要横滑才能看全字段。',
+    tx:['后台页面在手机上打开有点挤，希望能适配。', '手机上看列表要左右滑，字段挤在一起看不清。',
+        '手机上导出按钮被挡住了，滚动条很难点。'] },
+  { tag:'账单导出', dim:'平台功能', sent:'中性', kind:'Feedback', q:11, st:'已标记洞察',
+    prod:'平台通用',
+    sum:'默认英文表头，每期导出都要重选，重复劳动集中在周报与月结场景。',
+    tx:['导出表格默认是英文表头，能不能记住上次的选择？', '导出的表头能不能固定中文？每次都要手动改。',
+        '希望账单能按月导出 Excel，字段自己勾选。',
+        '导出文件里希望保留订单号和运单号的对应关系。'] },
+  { tag:'图文与实物差异', dim:'商品质量', sent:'负面', kind:'Review', q:9, st:'待分析',
+    prod:'齐胸襦裙 国风汉服',
+    sum:'「和描述差距太大」集中在服饰与家纺类目，退货原因多写「图文不符」。',
+    tx:['和描述差距太大，已经申请退货。', '色差比图片明显，沟通后才给处理。',
+        '版型和详情页画的不一样，上身效果差很多。', '详情页写的是真丝，收到手感更像化纤。'] }
+];
+/* 原话 → 星级：样本的评分按原话所属语料桶回填，避免「5 星好评」配差评文案 */
+var INS_TXR = (function(){
+  var m = {};
+  Object.keys(RV_TXT).forEach(function(k){
+    RV_TXT[k].forEach(function(t){ m[t] = +k; });
+  });
+  FB_TXT.forEach(function(f){ m[f[1]] = 0; });
+  return m;
+})();
+/* 洞察样本上限 6 条：超过 6 条只处理前 6 条；文案、展开面板、抽屉都读 sm.length，口径一致 */
+var INS_SM_MAX = 6;
+/* 洞察补充的原话只作聚类原文样本（不进 1,656 条评论流水）；意见反馈无星级，缺省按 0 显示「意见反馈」 */
+var INS_EXT_RATE = {
+  '易碎品用了五层纸箱加护角，开箱时完好无损。':5,
+  '两单合箱也塞了缓冲棉，里外都没有磕碰。':5,
+  '玻璃杯包得很严实，气泡膜缠了两层。':5,
+  '外箱板很硬，长途空运过来也没有压变形。':4,
+  '每个商品都单独套了袋，边角看不到一点折痕。':5,
+  '结算页把首重和续重分开列了，看得很明白。':5,
+  '体积重打了折，算下来比走快递便宜一半。':5,
+  '体积重按最长边算，一票货多收了两百多。':2,
+  '下单时显示免运费，结算又冒出操作费和偏远费。':1,
+  '同一票货的计费重量和仓库称重对不上。':2,
+  '页面上只给一个总价，点开也没有任何明细。':2,
+  '美东线九天就签收了，比页面承诺还快。':5,
+  '详情页没有裙长和腰围实测表，只能猜尺码。':3,
+  '计费重比实际称重多了三公斤，多出来的运费没人解释。':2,
+  '在线客服一直排队，转人工等了四十分钟。':2,
+  '工单提交后两天没人接，还是自己打电话催的。':1,
+  '详情页写的是真丝，收到手感更像化纤。':1
+};
+/* 样本的「人 / 时间 / 单号」取真实流水里同情感的那几条，原话取该洞察主题下的真实语料 */
+function insPick(sd, used, n){
+  var out = [], i, r;
+  for (i = 0; i < REV_ALL.length && out.length < n; i++){
+    r = REV_ALL[i];
+    if (used[r.no] || r.kind !== sd.kind) continue;
+    if (sd.kind === 'Review'){
+      if (sd.sent === '正面' && r.rate < 4) continue;
+      if (sd.sent === '负面' && r.rate > 3) continue;
+      if (sd.sent === '中性' && r.rate !== 3) continue;
+    }
+    used[r.no] = 1; out.push(r);
+  }
+  return out;
 }
-function revFind(no){
-  for (var i = 0; i < REV_ALL.length; i++) if (REV_ALL[i].no === no) return REV_ALL[i];
+var INS_ALL = (function(){
+  var used = {}, out = [];
+  INS_SEED.forEach(function(sd){
+    var txAll = sd.tx.slice(0, INS_SM_MAX);
+    var meta = insPick(sd, used, txAll.length);
+    if (!meta.length) return;
+    var n = Math.min(txAll.length, meta.length);
+    var f = meta[0], d0 = f.d;
+    out.push({
+      tag:sd.tag, dim:sd.dim, sent:sd.sent, q:sd.q, st:sd.st,
+      prod:sd.prod, sum:sd.sum, o:f.o, un:f.un, uid:f.uid,
+      kind:f.kind, kindT:f.kindT, lv:insLv(f.uid),
+      t:d0 + ' ' + pad2(9 + (sd.q % 9)) + ':' + pad2((sd.q * 7 + 11) % 60),
+      sm:meta.slice(0, n).map(function(r, k){
+        var tx = txAll[k] || txAll[0];
+        return { no:r.no, un:r.un, uid:r.uid, lv:insLv(r.uid), d:r.d,
+                 rate:INS_TXR[tx] || INS_EXT_RATE[tx] || 0, text:tx, kindT:r.kindT };
+      }),
+      sk:txAll.join(' ')
+    });
+  });
+  out.sort(function(a, b){ return b.q - a.q || (a.tag < b.tag ? -1 : 1); });
+  out.forEach(function(r){
+    r.no = r.sm[0].no;                    /* 编号 = 代表评论号，不再造 INS 号 */
+    r.role = (r.st === '待分析') ? '' : INS_ROLE[r.dim];
+    r.own  = (r.st === '待分析') ? '' : INS_ROLE_P[r.role];
+    if (r.st === '已转待办' || r.st === '跟进中' || r.st === '已验证'){
+      r.tk = { type:INS_DIM_TYPE[r.dim],
+               pri:(r.sent === '负面' ? '高' : (r.sent === '正面' ? '低' : '中')),
+               due:addDays(r.t.slice(0, 10), r.sent === '负面' ? 5 : 7),
+               exp:INS_DIM_EFF[r.dim], t:r.sum };
+      r.st = (r.st === '已转待办') ? '已转待办' : r.st;
+    }
+    if (r.st === '跟进中' || r.st === '已验证') r.tk = r.tk || null;
+  });
+  return out;
+})();
+
+function insFind(no){
+  for (var i = 0; i < INS_ALL.length; i++) if (INS_ALL[i].no === no) return INS_ALL[i];
   return null;
 }
+/* 隐藏 / 删除 / 忽略后的活跃集合：表格与指标都只看这一份 */
+function insLive(){
+  return INS_ALL.filter(function(r){ return !r.hid && !r.del && !r.ign; });
+}
+function insTags(){
+  var m = {}, out = [];
+  insLive().forEach(function(r){ m[r.tag] = (m[r.tag] || 0) + 1; });
+  Object.keys(m).forEach(function(k){ out.push({ t:k, n:m[k] }); });
+  return out;
+}
+/* 单条提及量最高的洞察：KPI「高频问题标签」与 VOC 摘要都从这里取，和列表里那行同源 */
+function insTopTag(){
+  var best = null;
+  insLive().forEach(function(r){ if (!best || r.q > best.q) best = r; });
+  return best;
+}
+function insTop(tag, sent){
+  var best = null;
+  INS_ALL.forEach(function(r){
+    if (r.hid || r.del || r.ign || r.tag !== tag) return;
+    if (sent && r.sent !== sent) return;
+    if (!best || r.q > best.q) best = r;
+  });
+  return best;
+}
+function insSentCls(s){ return s === '正面' ? 'pos' : (s === '负面' ? 'neg' : 'neu'); }
+function insStPill(s){
+  return '<span class="ins-p ' + (INS_ST_CLS[s] || 's-wait') + '"><i></i>' + s + '</span>';
+}
+function insSt(txt){
+  return String(insLive().filter(function(r){ return r.st === txt; }).length);
+}
+function insKpi(){
+  var total = REV_ALL.length;
+  var todayN = REV_ALL.filter(function(r){ return r.d === REV_TODAY; }).length;
+  var bad = REV_ALL.filter(function(r){ return r.rate <= 3; }).length;
+  var good = REV_ALL.filter(function(r){ return r.rate >= 4; }).length;
+  var live = insLive(), tags = insTags(), top = insTopTag();
+  var cnt = function(s){ return live.filter(function(r){ return r.st === s; }).length; };
+  return {
+    total:total, today:todayN, bad:bad,
+    negRate:(bad / total * 100).toFixed(1), posRate:(good / total * 100).toFixed(1),
+    tagN:tags.length, tagTop:top ? { t:top.tag, q:top.q } : { t:'—', q:0 },
+    follow:live.filter(function(r){ return r.st !== '已验证'; }).length,
+    wait:cnt('待分析'), mark:cnt('已标记洞察'), task:cnt('已转待办'),
+    doing:cnt('跟进中'), done:cnt('已验证')
+  };
+}
 
+/* ---------- ✨ AI 客户之声（VOC）洞察摘要 ---------- */
+/* 三张 Top1：标题是运营看到的结论，提及次数取同类洞察里最高的那条（不写死数字） */
+var INS_VOC = [
+  { k:'pain', tag:'痛点 Top1', key:'运费构成口径', sent:'负面',
+    tt:'运费及附加费计算不透明' },
+  { k:'sug',  tag:'建议 Top1', key:'账单导出', sent:'中性',
+    tt:'希望支持批量导出或自定义账单' },
+  { k:'good', tag:'好评 Top1', key:'包装无破损', sent:'正面',
+    tt:'包装完好、无破损' }
+];
+function insVocItemHTML(o){
+  var r = insTop(o.key, o.sent);
+  if (!r) return '';
+  var q = r.sm[0] ? r.sm[0].text : '';
+  return '<div class="ins-vm-it ' + o.k + '">' +
+    '<div class="ins-vm-hd"><span class="ins-voc-tag">' + o.tag + '</span>' +
+      '<b title="' + o.tt + '">' + o.tt + '</b></div>' +
+    '<div class="ins-voc-m"><span>提及 <b>' + r.q + '</b> 次</span>' +
+      '<span>' + r.sm.length + ' 条代表样本</span></div>' +
+    (q ? '<div class="ins-vm-q">' + q + '</div>' : '') + '</div>';
+}
+/* AI 洞察从「列表上方一张卡」收成操作区一颗按钮。点开走右侧抽屉（宽度与会员召回抽屉
+   一致：420），抽屉里的「生成待办」另起一个弹窗叠在上面——两层各自开关，
+   关弹窗不动抽屉，只有点抽屉的关闭 / 遮罩才收抽屉。 */
+var INS_VOCD = null, INS_VOCDM = null;
+function insVocClose(){
+  if (INS_VOCD){ INS_VOCD.classList.remove('on'); INS_VOCD.setAttribute('aria-hidden', 'true'); }
+  if (INS_VOCDM) INS_VOCDM.classList.remove('on');
+}
+function insVocOpen(){
+  if (!INS_VOCD){
+    INS_VOCD = document.getElementById('insvm'); INS_VOCDM = document.getElementById('insvmm');
+    if (!INS_VOCD || !INS_VOCDM) return;
+    INS_VOCDM.addEventListener('click', insVocClose);
+    INS_VOCD.addEventListener('click', function(e){
+      if (e.target.closest('[data-insvoclose]')){ insVocClose(); return; }
+      /* 只叠弹窗：抽屉内容与滚动位置都不动，待办弹窗关掉后还在原处 */
+      if (e.target.closest('[data-vocgen]')){ insTaskOpen(); return; }
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key !== 'Escape') return;
+      if (!INS_VOCD.classList.contains('on')) return;
+      var pm = document.getElementById('pmmodal');
+      /* Esc 只关最上面一层：先关待办弹窗，弹窗收掉后再按才收抽屉 */
+      if (pm && pm.classList.contains('on')){ pmModalClose(); return; }
+      insVocClose();
+    });
+  }
+  var k = insKpi();
+  var h = '<div class="dw-hd ins-vh"><span class="ins-hdai">' + AI_ICO + '</span>' +
+      '<span class="no" id="insvmTitle">AI 客户之声洞察摘要</span><span class="sp"></span>' +
+      '<button class="dw-x" data-insvoclose aria-label="关闭">' + icon('x') + '</button></div>' +
+    '<div class="dw-bd">' +
+      '<div class="ins-vm-sub">近 15 天 ' + k.total.toLocaleString() + ' 条评价与反馈 · 三个主题各取 Top1</div>' +
+      '<div class="ins-vm-list">' + INS_VOC.map(insVocItemHTML).join('') + '</div>' +
+    '</div>' +
+    '<div class="ins-vf"><button class="pd-btn ghost" data-insvoclose>关闭</button>' +
+      '<button class="pd-btn primary ins-vm-gen" data-vocgen="1">' + AI_ICO + '生成待办</button></div>';
+  INS_VOCD.innerHTML = h;
+  var bd = INS_VOCD.querySelector('.dw-bd');
+  if (bd) bd.scrollTop = 0;
+  INS_VOCD.classList.add('on');
+  INS_VOCDM.classList.add('on');
+  INS_VOCD.setAttribute('aria-hidden', 'false');
+}
+
+/* ---------- 表格：列渲染 ---------- */
+function insSumCell(r){
+  return '<div class="ins-sumcell"><div class="ins-sum" title="' + r.sum + '">' + r.sum + '</div>' +
+    '<button type="button" class="ins-expb" data-insexp="' + r.no + '">原文 ' + r.sm.length + ' 条</button></div>';
+}
+function insExpHTML(r){
+  return '<div class="ins-ex-hd">' + AI_ICO + '<b>AI 摘要与代表样本</b>' +
+    '<span class="ins-tagx">' + r.tag + '</span><span class="sp"></span>' +
+    '<em>聚合提及 <b>' + r.q + '</b> 次 · 取代表性最强的 ' + r.sm.length + ' 条</em></div>' +
+    '<div class="ins-ex-sum">' + r.sum + '</div>' +
+    '<div class="ins-ex">' + r.sm.map(function(s){
+      return '<div class="ins-ex-it">' +
+        '<div class="ins-ex-m"><b>' + s.un + '</b><span>' + insP(s.uid) + ' · ' + s.lv + '</span>' +
+          '<i>' + (s.rate ? s.rate + ' 星' : '意见反馈') + '</i></div>' +
+        '<div class="ins-ex-q" title="' + s.text + '">' + s.text + '</div>' +
+        '<div class="ins-ex-f"><span class="mono">' + s.no + '</span><span>' + s.kindT + '</span></div>' +
+      '</div>';
+    }).join('') + '</div>';
+}
+
+/* ---------- 页面 ---------- */
 PAGES['ops-review'] = function(){
-  var all = REV_ALL.length;
-  var cnt = function(st){ return REV_ALL.filter(function(r){ return r.st === st; }).length; };
-  var hs = revHome();
-  var wait = cnt('待处理'), show = cnt('展示中'), hide = cnt('已隐藏'), del = cnt('已删除');
-  var sumRate = REV_ALL.reduce(function(a, r){ return a + r.rate; }, 0);
-  var badN = REV_ALL.filter(function(r){ return r.rate <= 3; }).length;
+  var rows = insLive();
   return listPage({
-    title:'评论统计', crumb:'运营 / 运营数据 / 评论统计', count:all,
-    pageCls:'rv-page',
-    lead:{ t:'评论统计', d:'共 ' + all.toLocaleString() + ' 条 · 今日新增 ' + (hs.rv.n + hs.fb.n) +
-      '（商品评价 ' + hs.rv.n + ' / 意见反馈 ' + hs.fb.n + '）· 今日中差评 ' + (hs.rv.bad + hs.fb.bad) +
-      ' · 今日删评 ' + (hs.rv.del + hs.fb.del) + ' · 今日改评 ' + hs.rv.edit + ' · 待处理 ' + wait + ' 条' },
-    statuses:[['全部', all], ['待处理', wait], ['展示中', show], ['已隐藏', hide], ['已删除', del]],
+    title:'用户洞察', crumb:'运营 / 运营数据 / 用户洞察', count:rows.length,
+    pageCls:'ins-page',
     fields:[
-      { t:'search', ph:'评论内容 / 会员 / 订单号', grow:true },
-      { t:'dd', ph:'类型', opts:['商品评价','意见反馈'], w:118 },
-      { t:'dd', ph:'评分', opts:['5 星','4 星','3 星','2 星','1 星','中差评（≤3 星）'], w:134 },
+      { t:'search', ph:'反馈内容 / 会员 / 订单号 / 商品名称', grow:true },
+      { t:'dd', ph:'反馈维度', opts:INS_DIMS, w:118 },
+      { t:'dd', ph:'情感倾向', opts:['正面','中性','负面'], w:104 },
       { t:'dr', w:196 }
     ],
-    adv:[['评论编号'],['关联订单'],['评论内容'],['会员'],['处理人'],
-      ['类型','sel',['商品评价','意见反馈'],'全部'],
-      ['状态','sel',['待处理','展示中','已隐藏','已删除'],'全部'],
-      ['是否改评','sel',['已改评','未改评'],'全部']],
-    actions:[['primary','批量处理','check','已把所选评论标记为已处理','rvdeal'],
-      ['ghost','导出明细','download','评论明细已导出（含内容与处理记录）','rvexport']],
-    insight:rvVocHTML(),
-    stageRows:function(i){
-      var map = [null, '待处理', '展示中', '已隐藏', '已删除'];
-      if (!map[i]) return REV_ALL;
-      return REV_ALL.filter(function(r){ return r.st === map[i]; });
-    },
-    actW:120, noMore:true, keyFn:function(r){ return r.no; },
-    columns:[
-      { t:'评论编号 / 订单', k:'no', w:'206px', render:function(r){
-          return '<div class="rv-no"><b>' + r.no + '</b><span title="' + r.o + '">' + r.o + '</span></div>'; } },
-      { t:'类型', k:'kindT', w:'90px', render:function(r){
-          return '<span class="rv-kind ' + (r.kind === 'Review' ? 'rev' : 'fb') + '">' + r.kindT + '</span>'; } },
-      { t:'商品 / 主题', k:'prod', w:'190px', render:function(r){
-          return '<span class="rv-prod" title="' + r.prod + '">' + r.prod + '</span>'; } },
-      { t:'会员', k:'un', w:'100px', render:function(r){
-          return '<div class="rv-mb"><b>' + r.un + '</b><span>P' + r.uid + '</span></div>'; } },
-      { t:'评分', k:'rate', w:'86px', render:function(r){ return revStars(r.rate); } },
-      { t:'评论内容', k:'text', w:'264px', render:function(r){
-          return '<span class="rv-tx"><em title="' + r.text + '">' + r.text + '</em>' +
-            (r.editAt ? '<i>改评</i>' : '') + '</span>'; } },
-      { t:'提交时间', k:'t', w:'116px', num:true, render:function(r){
-          return '<span title="' + r.t + '">' + r.t.slice(5) + '</span>'; } },
-      { t:'状态', k:'st', w:'80px', pill:true }
+    adv:[
+      ['代表评论'],
+      ['洞察主题'],
+      ['负责人']
     ],
-    rows:REV_ALL,
+    actions:[['ghost','批量转待办','check','','insbulk'],
+      ['ghost','导出洞察数据','download','洞察数据已导出（含情感、维度、代表样本与跟进状态）','insexport']],
+    toolsHead:'<button class="btn btn-ghost btn-sm ins-ai-btn" data-insvoc="1" title="AI 客户之声（VOC）洞察摘要">' +
+      '<span class="ins-aib">' + AI_ICO + '</span>AI 洞察</button>' +
+      '<button class="btn btn-ghost btn-sm btn-icon" data-inshelp="1" title="口径说明">' + icon('help') + '</button>',
+    statuses:[['全部', String(rows.length)], ['待分析', insSt('待分析')], ['已标记洞察', insSt('已标记洞察')],
+      ['已转待办', insSt('已转待办')], ['跟进中', insSt('跟进中')], ['已验证', insSt('已验证')]],
+    stageRows:function(i){
+      var map = [null, '待分析', '已标记洞察', '已转待办', '跟进中', '已验证'];
+      if (!map[i]) return insLive();
+      return insLive().filter(function(r){ return r.st === map[i]; });
+    },
+    expand:{ html:insExpHTML }, expandW:76,
+    /* 页面自己有「导出洞察数据」，关掉工具栏右侧那个通用导出，避免两个导出 */
+    noTools:true,
+    actW:168, noMore:true, keyFn:function(r){ return r.no; },
+    columns:[
+      { t:'代表评论 / 订单', k:'no', w:'146px', render:function(r){
+          return '<div class="ins-no"><b>' + r.no + '</b><span title="' + r.o + '">' + r.o + '</span></div>'; } },
+      { t:'情感 · 维度', k:'sent', w:'120px', render:function(r){
+          return '<div class="ins-tags"><span class="ins-sen ' + insSentCls(r.sent) + '">' + r.sent + '</span>' +
+            '<span class="ins-dim">' + r.dim + '</span></div>'; } },
+      { t:'洞察主题 / 关联商品', k:'tag', w:'164px', render:function(r){
+          return '<div class="ins-topic"><b title="' + r.tag + '">' + r.tag + '</b>' +
+            '<span' + (r.prod === '平台通用' ? ' class="gn"' : '') + ' title="' + r.prod + '">' + r.prod + '</span></div>'; } },
+      { t:'会员 / 反馈类型', k:'un', w:'126px', render:function(r){
+          return '<div class="ins-mem"><b title="' + r.un + '">' + r.un + '</b>' +
+            '<span>' + (r.kind === 'Review' ? insP(r.uid) + ' · ' + r.lv : '意见反馈') + '</span></div>'; } },
+      { t:'AI 提炼摘要', k:'sum', w:'212px', render:insSumCell },
+      { t:'提及 / 样本', k:'q', w:'88px', render:function(r){
+          return '<div class="ins-q"><b>' + r.q + '</b><span>次 / ' + r.sm.length + ' 条样本</span></div>'; } },
+      { t:'跟进状态', k:'st', w:'92px', render:function(r){ return insStPill(r.st); } },
+      { t:'负责人', k:'own', w:'102px', render:function(r){
+          return '<div class="ins-own"><b title="' + (r.own || '未指派') + '">' + (r.own || '—') + '</b>' +
+            '<span>' + (r.role || '未指派') + '</span></div>'; } }
+    ],
+    rows:rows,
     actRender:function(r){
-      var h = '<div class="ml-acts"><button class="ml-tx pri" data-rv="open" data-no="' + r.no + '">详情</button>';
-      if (r.st === '已删除') h += '<button class="ml-tx" data-rv="undo" data-no="' + r.no + '">恢复</button>';
-      else {
-        h += '<button class="ml-tx" data-rv="tog" data-no="' + r.no + '">' +
-          (r.st === '已隐藏' ? '显示' : '隐藏') + '</button>';
-        h += '<button class="ml-tx" data-rv="del" data-no="' + r.no + '">删除</button>';
-      }
-      return h + '</div>';
+      return '<div class="ins-acts">' +
+        '<button class="ml-tx pri" data-insview="' + r.no + '">详情</button>' +
+        (r.tk ? '<button class="ml-tx dim" data-instodo="' + r.no + '">查看待办</button>'
+              : '<button class="ml-tx" data-instask="' + r.no + '">创建待办</button>') +
+        '<button class="ml-tx dim" data-insign="' + r.no + '">忽略</button></div>';
     },
     pagerInfo:function(){
-      return '共 <b>' + all.toLocaleString() + '</b> 条评论<span class="gap"></span>平均评分 <b>' +
-        (sumRate / all).toFixed(2) + '</b> · 中差评率 <b>' + (badN / all * 100).toFixed(1) +
-        '%</b> · 待处理 <b>' + wait + '</b> 条';
+      var k = insKpi();
+      return '反馈总量 <b>' + k.total.toLocaleString() + '</b> 条' +
+        '<span class="gap"></span>负面占比 <b>' + k.negRate + '%</b>（中差评 ' + k.bad + ' 条）';
     }
   });
 };
 
-function rvRerender(){
-  if (!viewport.querySelector('.rv-page')) return;
+/* ---------- 重绘 / 状态流转 ---------- */
+function insRerender(tab){
+  if (!viewport.querySelector('.ins-page')) return;
   var on = 0;
-  viewport.querySelectorAll('.rv-page .statustabs .st').forEach(function(b, i){
+  viewport.querySelectorAll('.ins-page .statustabs .st').forEach(function(b, i){
     if (b.classList.contains('on')) on = i;
   });
+  var want = (tab == null) ? on : tab;
   viewport.innerHTML = pageHTML('ops-review');
   bindPage();
-  var nt = viewport.querySelectorAll('.rv-page .statustabs .st');
-  if (nt[on] && !nt[on].classList.contains('on')) nt[on].click();
+  var nt = viewport.querySelectorAll('.ins-page .statustabs .st');
+  if (nt[want] && !nt[want].classList.contains('on')) nt[want].click();
 }
-function rvSet(r, st, extra){
-  r.st = st;
-  if (extra) extra(r);
-  logAdd('运营', st === '已删除' ? '删除评论' : st === '已隐藏' ? '隐藏评论' : '处理评论',
-    r.no, [['评论状态', '', st]]);
-  rvRerender();
+function insCurTab(){
+  var on = 0;
+  viewport.querySelectorAll('.ins-page .statustabs .st').forEach(function(b, i){
+    if (b.classList.contains('on')) on = i;
+  });
+  return on;
 }
-function bindRV(){
-  if (!viewport.querySelector('.rv-page')) return;
-  if (viewport.dataset.rvbind) return;
-  viewport.dataset.rvbind = '1';
-  viewport.addEventListener('click', function(e){
-    if (!viewport.querySelector('.rv-page') || !e.target.closest) return;
-    var vb = e.target.closest('[data-rvocgen]');
-    if (vb){ rvVocGo(vb); return; }
-    var a = e.target.closest('[data-rv]');
-    if (a){
-      var r = revFind(a.dataset.no);
-      if (!r) return;
-      var act = a.dataset.rv;
-      if (act === 'open'){ rvOpen(r.no); return; }
-      if (act === 'tog'){
-        var to = r.st === '已隐藏' ? '展示中' : '已隐藏';
-        rvSet(r, to);
-        toast('已' + (to === '已隐藏' ? '隐藏' : '恢复展示') + '评论「' + r.no + '」', 'ok');
+/* 顶部 KPI 第 4 张（待跟进）在状态流转后闪一下，让「数字联动」看得见 */
+function insKpiPop(){
+  var b = viewport.querySelector('[data-insvoc]');
+  if (!b) return;
+  b.classList.remove('pop');
+  void b.offsetWidth;
+  b.classList.add('pop');
+}
+/* 行内「创建待办」：标题默认 AI 摘要，类型 / 指派 / 优先级 / 预期 / 截止都可改 */
+var INS_TF = null;
+var INS_TF_TYPES = ['商品优化', '话术更新', '流程改进', '系统需求'];
+function insTaskForm(no){
+  var r = insFind(no);
+  if (!r) return;
+  if (r.tk){ toast('这条洞察已转为待办，可在首页待办查看', 'warn'); return; }
+  var role = INS_ROLE[r.dim] || '运营';
+  INS_TF = {
+    no:r.no, role:role, type:INS_DIM_TYPE[r.dim] || '流程改进',
+    pri:(r.sent === '负面' ? '高' : (r.sent === '正面' ? '低' : '中')),
+    due:addDays(REV_TODAY, r.sent === '负面' ? 5 : 7),
+    title:r.sum, exp:INS_DIM_EFF[r.dim] || ''
+  };
+  /* 弹窗里不用原生 select：画布带 transform 缩放，原生浮层会错位、点第二次还会丢控件 */
+  var sel = function(key, list, cur){
+    return '<div class="ins-sel" data-sel="' + key + '">' +
+        '<button type="button" class="ins-sel-btn" data-selbtn>' +
+          '<span data-selv>' + cur + '</span>' +
+          '<i class="ins-sel-ar">' + icon('chevDown') + '</i></button>' +
+        '<div class="ins-sel-pop">' + list.map(function(v){
+          return '<button type="button" data-selopt="' + v + '"' + (v === cur ? ' class="on"' : '') + '>' +
+            v + '</button>';
+        }).join('') + '</div></div>';
+  };
+  var priHTML = ['高', '中', '低'].map(function(p){
+    return '<label class="lcm-rb ins-tf-pr' + (INS_TF.pri === p ? ' on' : '') + '" data-tfpri="' + p + '">' +
+      '<span class="dot"></span>' + p + '优先级</label>';
+  }).join('');
+  var h = '<div class="lcm-hd"><span class="ins-hdai">' + AI_ICO + '</span><b>创建待办</b>' +
+      '<span class="ins-tf-sub">代表评论 ' + r.no + '</span>' +
+      '<button class="lcm-x" data-pmcancel aria-label="关闭">' + icon('x') + '</button></div>' +
+    '<div class="lcm-bd">' +
+      '<div class="ins-tk-note">' + AI_ICO + '<span>事项已按 AI 摘要带入，可改写成动作用语；' +
+        '确认后这条洞察归入「已转待办」，并记进首页待办。</span></div>' +
+      '<div class="lcm-r"><span class="lcm-l">待办事项</span>' +
+        '<textarea class="lcm-in area" data-tf="title" maxlength="80" placeholder="一句话说明要改什么">' +
+        nbEsc(INS_TF.title) + '</textarea></div>' +
+      '<div class="lcm-r"><span class="lcm-l">待办类型</span>' +
+        sel('type', INS_TF_TYPES, INS_TF.type) + '</div>' +
+      '<div class="lcm-r"><span class="lcm-l">指派给</span><div class="ins-tf-r">' +
+        '<div class="ins-tf-cell">' + sel('role', INS_ROLES, INS_TF.role) + '</div>' +
+        '<span class="ins-tf-own" data-tfown>' + INS_ROLE_P[INS_TF.role] + '</span></div></div>' +
+      '<div class="lcm-r"><span class="lcm-l">优先级</span><div class="lcm-radios">' + priHTML + '</div></div>' +
+      '<div class="lcm-r"><span class="lcm-l">预期效果</span>' +
+        '<textarea class="lcm-in area" data-tf="exp" maxlength="120" placeholder="改动落地后希望看到的指标变化">' +
+        nbEsc(INS_TF.exp) + '</textarea></div>' +
+      '<div class="lcm-r"><span class="lcm-l">截止时间</span><div class="ins-tf-r">' +
+        '<input type="date" class="lcm-in" data-tf="due" value="' + INS_TF.due + '" style="width:180px">' +
+        '<span class="ins-tf-hint">默认 ' + (r.sent === '负面' ? '5' : '7') + ' 天内</span></div></div>' +
+    '</div>' +
+    '<div class="lcm-ft"><button class="lcm-btn gray" data-pmcancel>取消</button>' +
+      '<button class="lcm-btn primary" data-tfok>确认创建</button></div>';
+  pmModalOpen(h, true);
+  bindPMM();
+  var pm = document.getElementById('pmmodal');
+  if (pm && !pm.dataset.insform){
+    pm.dataset.insform = '1';
+    var sync = function(e){
+      var f = e.target.closest('[data-tf]');
+      if (!f || !INS_TF || !e.target.closest('.lcm-bd')) return;
+      INS_TF[f.dataset.tf] = f.value;
+      if (f.dataset.tf === 'role'){
+        var o = pm.querySelector('[data-tfown]');
+        if (o) o.textContent = INS_ROLE_P[INS_TF.role];
+      }
+    };
+    pm.addEventListener('input', sync);
+    pm.addEventListener('change', sync);
+    pm.addEventListener('click', function(e){
+      /* 自绘下拉：按钮开合 → 选项落值 → 点别处收起 */
+      var sb = e.target.closest('[data-selbtn]');
+      if (sb && !sb.disabled){
+        var sw0 = sb.closest('.ins-sel'), was = sw0.classList.contains('on');
+        pm.querySelectorAll('.ins-sel.on').forEach(function(x){ x.classList.remove('on'); });
+        if (!was) sw0.classList.add('on');
         return;
       }
-      if (act === 'del'){
-        askDel('确定要删除这条评论吗？', '删除后评论进入「已删除」页签，可随时恢复；前台不再展示。', '删除', function(){
-          rvSet(r, '已删除', function(x){ x.delAt = finNow(); });
-          toast('评论「' + r.no + '」已删除，可在「已删除」页签恢复', 'ok');
-        });
+      var so = e.target.closest('[data-selopt]');
+      if (so){
+        var sw = so.closest('.ins-sel'), key = sw.dataset.sel, val = so.dataset.selopt;
+        if (INS_TF) INS_TF[key] = val;
+        var lb = sw.querySelector('[data-selv]');
+        if (lb) lb.textContent = val;
+        sw.querySelectorAll('[data-selopt]').forEach(function(x){ x.classList.toggle('on', x === so); });
+        sw.classList.remove('on');
+        if (key === 'role'){
+          var ow = pm.querySelector('[data-tfown]');
+          if (ow) ow.textContent = INS_ROLE_P[val];
+        }
         return;
       }
-      if (act === 'undo'){
-        rvSet(r, '展示中', function(x){ x.delAt = ''; });
-        toast('评论「' + r.no + '」已恢复展示', 'ok');
+      if (!e.target.closest('.ins-sel')){
+        pm.querySelectorAll('.ins-sel.on').forEach(function(x){ x.classList.remove('on'); });
+      }
+      var pr = e.target.closest('[data-tfpri]');
+      if (pr && INS_TF){
+        INS_TF.pri = pr.dataset.tfpri;
+        pm.querySelectorAll('[data-tfpri]').forEach(function(x){ x.classList.toggle('on', x === pr); });
         return;
       }
-    }
-    var k = e.target.closest('[data-actk]');
-    if (k && k.dataset.actk === 'rvdeal'){
-      var nos = [].slice.call(viewport.querySelectorAll('[data-check="row"]'))
-        .filter(function(c){ return c.checked; })
-        .map(function(c){ return c.closest('tr'); })
-        .map(function(tr){ var b = tr && tr.querySelector('[data-rv="open"]'); return b ? b.dataset.no : ''; })
-        .filter(Boolean);
-      if (!nos.length){ toast('请先勾选要处理的评论', 'warn'); return; }
-      var n = 0;
-      nos.forEach(function(no){
-        var r = revFind(no);
-        if (r && r.st === '待处理'){ rvSet(r, '展示中'); n++; }
+      if (e.target.closest('[data-tfok]')) insTaskSave();
+    });
+  }
+}
+function insTaskSave(){
+  var tf = INS_TF, r = tf && insFind(tf.no);
+  if (!r) return;
+  if (!tf.title || !tf.title.trim()){ toast('待办事项不能为空，先写清楚要改什么', 'warn'); return; }
+  r.tk = { type:tf.type, pri:tf.pri, due:tf.due, exp:tf.exp, t:tf.title };
+  r.role = tf.role;
+  r.own = INS_ROLE_P[tf.role];
+  r.st = '已转待办';
+  logAdd('运营', '转为待办', r.no, [['类型', '', tf.type], ['优先级', '', tf.pri],
+    ['负责人', '', r.own], ['截止', '', tf.due]]);
+  pmModalClose();
+  var tab = insCurTab();
+  insRerender((tab === 1 || tab === 2) ? 3 : tab);
+  var fd = document.getElementById('fndw');
+  if (fd && fd.classList.contains('on') && fd.querySelector('.ins-ai')) insOpen(r.no);
+  insKpiPop();
+  toast('已转为待办，负责人 ' + r.own + '，可在首页待办查看', 'ok');
+}
+/* 详情抽屉：标记已验证 → 闭环 */
+function insDone(no){
+  var r = insFind(no);
+  if (!r || r.st === '已验证') return;
+  r.st = '已验证';
+  logAdd('运营', '标记已验证', r.no, [['状态', '', '已验证'], ['负责人', '', r.own || '—']]);
+  insRerender(5);
+  var fd = document.getElementById('fndw');
+  if (fd && fd.classList.contains('on')) insOpen(no);
+  insKpiPop();
+  toast('已标记为已验证，「' + r.tag + '」形成完整闭环', 'ok');
+}
+function insMark(no){
+  var r = insFind(no);
+  if (!r || r.st !== '待分析') return;
+  r.st = '已标记洞察';
+  r.role = INS_ROLE[r.dim];
+  r.own = INS_ROLE_P[r.role];
+  logAdd('运营', '标记洞察', r.no, [['状态', '', '已标记洞察'], ['负责人', '', r.own]]);
+  fdClose(); insRerender(2);
+  toast('已标记「' + r.tag + '」为有效洞察，进入跟进队列', 'ok');
+}
+function insHide(no){
+  var r = insFind(no);
+  if (!r) return;
+  r.hid = 1;
+  fdClose(); insRerender();
+  toast('已隐藏该洞察，列表与指标不再计入', 'ok');
+}
+function insDel(no){
+  var r = insFind(no);
+  if (!r) return;
+  askDel('确定要删除这条洞察吗？', '删除后不再参与指标与跟进队列；底层评论与反馈原文仍保留在流水里可回溯。',
+    '删除', function(){
+      r.del = 1;
+      logAdd('运营', '删除洞察', r.no, [['代表评论', '', r.no]]);
+      fdClose(); insRerender();
+      toast('洞察 ' + r.no + ' 已删除', 'ok');
+    });
+}
+function insIgnore(no){
+  var r = insFind(no);
+  if (!r) return;
+  pmAsk({ type:'warn', title:'忽略这条洞察？',
+    desc:'忽略后本条不再出现在列表，也不计入待跟进指标；同类洞察与底层评论不受影响。',
+    ok:'确认忽略',
+    onOk:function(){
+      r.ign = 1;
+      logAdd('运营', '忽略洞察', r.no, [['主题', '', r.tag]]);
+      insRerender();
+      toast('已忽略「' + r.tag + '」这条洞察', 'ok');
+    }});
+}
+/* 批量转待办：勾选多行 → 一次落库，负责人按维度指派 */
+function insBulk(){
+  var trs = [].slice.call(viewport.querySelectorAll('.ins-page .tbl tbody tr[data-rowk]'));
+  var rows = trs.filter(function(tr){
+    var c = tr.querySelector('.cb input');
+    return c && c.checked;
+  }).map(function(tr){ return insFind(tr.dataset.rowk); }).filter(Boolean);
+  if (!rows.length){ toast('先勾选要转成待办的洞察', 'warn'); return; }
+  var todo = rows.filter(function(r){ return !r.tk && !r.ign && !r.del && !r.hid; });
+  if (!todo.length){ toast('所选洞察都已转为待办，无需重复操作', 'warn'); return; }
+  pmAsk({ type:'info', title:'把 ' + todo.length + ' 条洞察转为待办？',
+    desc:'转为待办后归入「已转待办」，负责人按维度指派（采购员 欧阳辉宏 / 仓库管理员 何娟 / 运营 蓝若飞 / 财务 高扬），可在首页待办查看。',
+    ok:'确认转待办',
+    onOk:function(){
+      todo.forEach(function(r){
+        r.tk = { type:INS_DIM_TYPE[r.dim],
+                 pri:(r.sent === '负面' ? '高' : (r.sent === '正面' ? '低' : '中')),
+                 due:addDays(REV_TODAY, 7), exp:INS_DIM_EFF[r.dim], t:r.sum };
+        r.role = INS_ROLE[r.dim];
+        r.own = INS_ROLE_P[r.role];
+        r.st = '已转待办';
+        logAdd('运营', '转为待办', r.no, [['来源', '批量'], ['负责人', '', r.own]]);
       });
-      toast(n ? '已把 ' + n + ' 条评论标记为已处理' : '所选评论没有处于「待处理」的记录', n ? 'ok' : 'warn');
-      return;
-    }
-    if (k && k.dataset.actk === 'rvexport'){ toast('评论明细已导出（含内容、评分与处理记录）', 'ok'); return; }
+      insRerender(3);
+      insKpiPop();
+      toast('已转为 ' + todo.length + ' 条待办，可在首页待办查看', 'ok');
+    }});
+}
+/* ---------- 生成待办（弹窗） ---------- */
+var INS_TCK = {};
+/* AI 推待办：从「还没转待办」的洞察里取三个主题的 Top1，已转的不再重复推 */
+function insTopOpen(tag, sent){
+  var best = null;
+  insLive().forEach(function(r){
+    if (r.tk || r.tag !== tag) return;
+    if (sent && r.sent !== sent) return;
+    if (!best || r.q > best.q) best = r;
+  });
+  return best;
+}
+function insTaskCand(){
+  var a = insTopOpen('运费构成口径', '负面'), b = insTopOpen('账单导出', '中性'),
+      c = insTopOpen('图文与实物差异', '中性');
+  var defs = [
+    { pri:'高', cls:'', t:'结算页增加「运费构成」逐项拆解与计费示例', own:'高扬', role:'财务', due:'12-19',
+      d:'燃油、偏远、超规逐项列出并标注口径，页脚挂一个「本单怎么算的」示例，先把解释类咨询兜住。', r:a },
+    { pri:'中', cls:'mid', t:'账单导出支持自定义字段与模板保存', own:'蓝若飞', role:'运营', due:'12-24',
+      d:'支持 Excel / CSV 选字段、存常用模板并记住上次选择，财务要全字段、运营要精简版各用一套。', r:b },
+    { pri:'低', cls:'low', t:'详情页补实测尺寸对照与自然光实拍', own:'欧阳辉宏', role:'采购员', due:'12-31',
+      d:'按类目补尺码实测表与色卡对照，把「尺码偏小、和描述差距太大」从详情页就拦住。', r:c }
+  ];
+  return defs.filter(function(x){ return !!x.r; }).map(function(x){
+    return { pri:x.pri, cls:x.cls, t:x.t, k:x.r.q + ' 条提及', own:x.own, role:x.role,
+             due:x.due, d:x.d, no:x.r.no };
   });
 }
-/* 评论详情：完整内容 + 处理时间轴 + 操作 */
-function rvOpen(no){
-  var r = revFind(no);
+function insTaskCnt(){
+  var n = 0;
+  insTaskCand().forEach(function(c, i){ if (INS_TCK[i]) n++; });
+  return n;
+}
+function insTaskOpen(){
+  var cand = insTaskCand(), total = REV_ALL.length;
+  if (!cand.length){ toast('当前没有待转待办的洞察，先处理「待分析」队列', 'ok'); return; }
+  INS_TCK = {};
+  cand.forEach(function(c, i){ INS_TCK[i] = true; });
+  var h = '<div class="lcm-hd"><span class="ins-hdai">' + AI_ICO + '</span><b>AI 生成待办</b>' +
+    '<span class="mtch-sub">依据 ' + total.toLocaleString() + ' 条反馈的 Top3 洞察推导</span>' +
+    '<button class="lcm-x" data-pmcancel aria-label="关闭">' + icon('x') + '</button></div>' +
+    '<div class="lcm-bd">' +
+    '<div class="ins-tk-note">' + AI_ICO + '<span>AI 已把 3 条 Top1 洞察翻译成可执行事项：勾选后一键转为待办，' +
+      '对应洞察自动归入「已转待办」页签，并写入负责人。</span></div>' +
+    '<div class="ins-tk-list">' + cand.map(function(c, i){
+      return '<div class="ins-tk-it on" data-instk="' + i + '">' +
+        '<span class="ins-tk-cb">' + icon('check') + '</span>' +
+        '<span class="ins-tk-pri ' + c.cls + '">' + c.pri + '</span>' +
+        '<div class="ins-tk-bd"><b>' + c.t + '</b><p>' + c.d + '</p>' +
+          '<div class="ins-tk-m"><span>依据 <b>' + c.k + '</b></span><span>负责人 <b>' + c.own + '</b></span>' +
+          '<span>建议 <b>' + c.due + '</b> 前</span><span>代表评论 <b>' + (c.no || '—') + '</b></span></div>' +
+        '</div></div>';
+    }).join('') + '</div></div>' +
+    '<div class="lcm-ft"><button class="lcm-btn gray" data-pmcancel>取消</button>' +
+      '<button class="lcm-btn primary" data-pmok>创建 ' + insTaskCnt() + ' 条待办</button></div>';
+  PM_CB = function(){
+    var n = 0, skip = 0;
+    insTaskCand().forEach(function(c, i){
+      if (!INS_TCK[i]) return;
+      var r = c.no && insFind(c.no);
+      if (!r || r.tk || r.ign || r.del){ skip++; return; }
+      r.tk = { type:INS_DIM_TYPE[r.dim],
+               pri:(r.sent === '负面' ? '高' : (r.sent === '正面' ? '低' : '中')),
+               due:addDays(REV_TODAY, 7), exp:INS_DIM_EFF[r.dim], t:c.t };
+      r.role = c.role;
+      r.own = c.own;
+      r.st = '已转待办';
+      logAdd('运营', '转为待办', r.no, [['来源', 'AI 生成'], ['负责人', '', r.own]]);
+      n++;
+    });
+    if (n){ insRerender(3); toast('已转为 ' + n + ' 条待办，可在首页待办查看', 'ok'); }
+    else toast(skip ? '所选洞察都已转为待办，无需重复操作' : '请先勾选要转的待办', 'warn');
+  };
+  pmModalOpen(h, false, true);
+  bindPMM();
+  var pm = document.getElementById('pmmodal');
+  if (pm && !pm.dataset.instk){
+    pm.dataset.instk = '1';
+    pm.addEventListener('click', function(e){
+      var it = e.target.closest('[data-instk]');
+      if (!it) return;
+      var i = +it.dataset.instk;
+      INS_TCK[i] = !INS_TCK[i];
+      it.classList.toggle('on', !!INS_TCK[i]);
+      var ok = pm.querySelector('[data-pmok]');
+      if (ok) ok.textContent = '创建 ' + insTaskCnt() + ' 条待办';
+    });
+  }
+}
+
+/* ---------- 洞察详情抽屉 ---------- */
+/* 「查看待办」：待办本身在首页待办里，这里只回指是哪一条、归谁 */
+function insTodoPeek(no){
+  var r = insFind(no);
+  toast(r ? '已转到首页待办：' + ((r.tk && r.tk.t) || r.tag) + '（负责人 ' + (r.own || '—') + '）'
+          : '该洞察还没有待办', 'ok');
+}
+function insOpen(no){
+  var r = insFind(no);
   if (!r) return;
-  var h = '<div class="mdd-hd"><b>评论详情</b><span class="mdd-sub">' + r.no + '</span><div class="sp"></div>' +
+  var step = function(off){ return addDays(r.t.slice(0, 10), off) + ' 1' + (2 + off) + ':20'; };
+  var h = '<div class="mdd-hd"><b>洞察详情</b><span class="mdd-sub">代表评论 ' + r.no + '</span><div class="sp"></div>' +
     '<button class="dw-x" data-fdclose aria-label="关闭">' + icon('x') + '</button></div><div class="mdd-bd">';
   h += '<div class="mdd-hero"><div class="mdd-hrow"><div class="mdd-id">' +
-    '<b>' + r.un + ' · ' + r.kindT + '</b>' +
-    '<div class="mdd-sub" style="margin-top:4px">' + r.prod + '</div></div>' + pill(r.st) + '</div>' +
+    '<b>' + r.tag + '</b>' +
+    '<div class="mdd-sub" style="margin-top:4px">' + r.prod + ' · 订单 ' + r.o + '</div></div>' +
+    insStPill(r.st) + '</div>' +
+    '<div class="ins-hero-tags">' +
+      '<span class="ins-sen ' + insSentCls(r.sent) + '">' + r.sent + '</span>' +
+      '<span class="ins-dim">' + r.dim + '</span>' +
+      '<span class="ins-dim">' + r.kindT + '</span>' +
+      '<span class="ins-tagx">' + r.q + ' 次提及</span></div>' +
     '<div class="fd-kpis">' +
-      '<div class="fd-kp"><span>评论编号</span><b style="font-size:12px">' + r.no + '</b></div>' +
-      '<div class="fd-kp"><span>关联订单</span><b style="font-size:12px">' + r.o + '</b></div>' +
-      '<div class="fd-kp"><span>会员</span><b style="font-size:12px">' + r.un + '（P' + r.uid + '）</b></div>' +
-      '<div class="fd-kp"><span>评分</span><b>' + r.rate + ' 星</b></div>' +
-      '<div class="fd-kp"><span>提交时间</span><b style="font-size:12px">' + r.t + '</b></div>' +
-      '<div class="fd-kp"><span>处理人</span><b style="font-size:12px">' + r.by + '</b></div>' +
+      '<div class="fd-kp"><span>提及频次</span><b>' + r.q + ' 次</b></div>' +
+      '<div class="fd-kp"><span>代表样本</span><b>' + r.sm.length + ' 条</b></div>' +
+      '<div class="fd-kp"><span>负责人</span><b>' + (r.own || '未指派') + '</b></div>' +
+      '<div class="fd-kp"><span>待办</span><b>' + (r.tk ? '已转待办' : '未转') + '</b></div>' +
     '</div></div>';
-  h += '<div class="mdd-sec"><div class="mdd-t">评论内容<span class="sp"></span><span class="sub">' +
-    (r.kind === 'Review' ? '商品评价' : r.prod) + '</span></div>' +
-    '<div class="rv-cm"><div class="rt">' + revStars(r.rate, true) +
-      '<b>' + r.rate + ' 星</b>' + (r.edN ? '<b>· 已改评 ' + r.edN + ' 次</b>' : '') + '</div>' +
-    r.text + '</div></div>';
-  h += '<div class="mdd-sec"><div class="mdd-t">处理时间轴<span class="sp"></span><span class="sub">' +
-    (r.st === '待处理' ? '等待处理' : '已处理') + '</span></div><div class="rv-tl">' +
-    '<div class="it on"><time>' + r.t + '</time><span class="tx"><b>会员提交' +
-      (r.kind === 'Review' ? '评价' : '反馈') + '</b>，系统按 ' + r.rate + ' 星入库</span></div>' +
-    (r.editAt ? '<div class="it on"><time>' + r.editAt + '</time><span class="tx"><b>会员修改内容</b>' +
-      '，第 ' + r.edN + ' 次改动，改后仍为 ' + r.rate + ' 星</span></div>' : '') +
-    (r.st === '已隐藏' ? '<div class="it on"><time>' + (r.editAt || r.t) + '</time><span class="tx">' +
-      '<b>' + r.by + ' 隐藏评论</b>，前台不再展示，评分仍计入统计</span></div>' : '') +
-    (r.delAt ? '<div class="it on"><time>' + r.delAt + '</time><span class="tx"><b>' + r.by +
-      ' 删除评论</b>，已移出前台与评分计算</span></div>' : '') +
-    (r.st === '待处理' ? '<div class="it"><time>—</time><span class="tx">中差评待处理：' +
-      '需在 24 小时内回复或联系会员</span></div>' : '') +
+  /* AI 摘要与待办合成一块：摘要讲结论，下面挂这条待办的类型 / 优先级 / 负责人 / 截止 */
+  h += '<div class="mdd-sec"><div class="mdd-t">AI 摘要<span class="sp"></span>' +
+    '<span class="sub">由 ' + r.sm.length + ' 条代表样本聚合</span></div>' +
+    '<div class="ins-ai">' + AI_ICO + '<div><b>' + r.sum + '</b>' +
+      '<p>同类提及 ' + r.q + ' 次，抽取 ' + r.sm.length + ' 条代表样本；情感判定「' + r.sent +
+        '」，归属维度「' + r.dim + '」。</p>' +
+      (r.tk ? '<div class="ins-ai-todo">' +
+        '<span>待办 <b>' + (r.tk.type || '流程改进') + '</b></span>' +
+        '<span>优先级 <b>' + (r.tk.pri || '中') + '</b></span>' +
+        '<span>负责人 <b>' + (r.own || '—') + '</b></span>' +
+        '<span>截止 <b>' + (r.tk.due || '—') + '</b></span></div>' +
+        (r.tk.exp ? '<p>预期效果：' + r.tk.exp + '</p>' : '') : '') +
+    '</div></div></div>';
+  h += '<div class="mdd-sec"><div class="mdd-t">代表样本<span class="sp"></span>' +
+    '<span class="sub">真实评论与反馈流水</span></div><div class="ins-smp">' +
+    r.sm.map(function(s){
+      return '<div class="ins-smp-it"><div class="ins-smp-m"><b title="' + s.un + '">' + s.un + '</b>' +
+        '<span>' + insP(s.uid) + ' · ' + s.lv + '</span>' +
+        '<span>' + s.d + ' · ' + (s.rate ? s.rate + ' 星' : '意见反馈') + '</span></div>' +
+        '<div class="ins-smp-b">' + s.text +
+          '<div class="ins-smp-t"><span class="mono">' + s.no + '</span><span>' + s.kindT + '</span></div>' +
+        '</div></div>';
+    }).join('') + '</div></div>';
+  h += '<div class="mdd-sec"><div class="mdd-t">跟进时间轴<span class="sp"></span>' +
+    '<span class="sub">' + (r.st === '已验证' ? '已闭环' : (r.st === '待分析' ? '待确认' : '跟进中')) + '</span></div><div class="rv-tl">' +
+    '<div class="it on"><time>' + r.t + '</time><span class="tx"><b>AI 聚合成洞察</b>，' +
+      '同类提及 ' + r.q + ' 次，抽 ' + r.sm.length + ' 条样本入库</span></div>' +
+    (r.st !== '待分析' ? '<div class="it on"><time>' + step(1) + '</time><span class="tx"><b>' +
+      (r.own || '运营') + ' 标记为洞察</b>，进入「' + r.tag + '」跟进队列</span></div>'
+      : '<div class="it"><time>—</time><span class="tx">待分析：确认是否成立</span></div>') +
+    (r.tk ? '<div class="it on"><time>' + step(2) + '</time><span class="tx"><b>转为待办</b>，负责人 ' +
+      r.own + '，按洞察结论推进改动</span></div>' : '') +
+    (r.st === '跟进中' ? '<div class="it on"><time>' + step(3) + '</time><span class="tx">' +
+      '<b>跟进中</b>：已排期，等待版本或作业标准落地</span></div>' : '') +
+    (r.st === '已验证' ? '<div class="it on"><time>' + step(4) + '</time><span class="tx">' +
+      '<b>验证通过</b>：改动落地后复查同类提及，已收敛</span></div>' : '') +
     '</div></div>';
-  h += '<div class="fd-note">评论与意见反馈共用一套流水：本页的数字与首页「评论统计」同源，' +
-    '隐藏 / 删除会同步进操作日志，评分与中差评率按未删除的记录计算。</div>';
-  h += '</div><div class="fd-ft"><span class="sp"></span><button class="pd-btn ghost" data-fdclose>关闭</button>' +
-    (r.st === '待处理' ? '<button class="pd-btn ghost" data-rvdeal="' + r.no + '">标记已处理</button>' : '') +
-    (r.st === '已删除' ? '' : '<button class="pd-btn ghost" data-rvdel="' + r.no + '">删除</button>') +
-    '<button class="pd-btn primary" data-rvtog="' + r.no + '">' +
-      (r.st === '已隐藏' ? '恢复展示' : '隐藏评论') + '</button></div>';
+  h += '<div class="fd-note">提及次数是同类原文的聚类命中量，样本是其中代表性最强的 ' + r.sm.length +
+    ' 条；编号直接用代表评论号，可在评论与反馈流水里回溯原文。</div></div>';
+  h += '<div class="fd-ft">' +
+    '<button class="pd-btn ghost" data-inshide="' + r.no + '">隐藏</button>' +
+    '<button class="pd-btn ghost del" data-insdel="' + r.no + '">删除</button>' +
+    '<span class="sp"></span>' +
+    (r.st === '待分析' ? '<button class="pd-btn ghost" data-insmark="' + r.no + '">标记为洞察</button>' : '') +
+    (r.st !== '已验证' ? '<button class="pd-btn ghost" data-insdone="' + r.no + '">标记已验证</button>' : '') +
+    (r.tk ? '<button class="pd-btn ghost" data-instodo="' + r.no + '">查看待办</button>'
+          : '<button class="pd-btn primary" data-instaskd="' + r.no + '">创建待办</button>') +
+    '</div>';
   fdHTML(h);
+}
+
+/* ---------- 事件 ---------- */
+/* 「？」口径说明：标题小字收进按钮，点开弹窗展示原文，单颗「我知道了」收起 */
+var INS_HELP_TXT = '聚合用户对商品与平台的反馈，提炼高频问题与优化机会，并跟进到业务动作完成。';
+function insHelpOpen(){
+  bindPMM();
+  if (!PMM.dataset.insesc){
+    PMM.dataset.insesc = '1';
+    document.addEventListener('keydown', function(e){
+      if (e.key !== 'Escape') return;
+      if (PMM.classList.contains('on') && PMM.querySelector('[data-inshelpsheet]')) pmModalClose();
+    });
+  }
+  pmModalOpen(
+    '<div class="pmm-bd" data-inshelpsheet><span class="pmm-ico info">' + PM_ICO.info + '</span>' +
+      '<div class="pmm-main"><div class="pmm-tt">用户洞察</div>' +
+      '<div class="pmm-ds">' + INS_HELP_TXT + '</div></div></div>' +
+    '<div class="pmm-ft"><button class="pmm-btn primary" data-pmok>我知道了</button></div>');
+}
+function bindINS(){
+  if (!viewport.querySelector('.ins-page')) return;
+  if (viewport.dataset.insbind) return;
+  viewport.dataset.insbind = '1';
+  viewport.addEventListener('click', function(e){
+    if (!viewport.querySelector('.ins-page') || !e.target.closest) return;
+    var el;
+    if ((el = e.target.closest('[data-insvoc]'))){ insVocOpen(); return; }
+    if ((el = e.target.closest('[data-inshelp]'))){ insHelpOpen(); return; }
+    if ((el = e.target.closest('[data-insview]'))){ insOpen(el.dataset.insview); return; }
+    if ((el = e.target.closest('[data-instask]'))){ insTaskForm(el.dataset.instask); return; }
+    if ((el = e.target.closest('[data-instodo]'))){ insTodoPeek(el.dataset.instodo); return; }
+    if ((el = e.target.closest('[data-insign]'))){ insIgnore(el.dataset.insign); return; }
+    /* 「原文 N 条」与首列箭头等价：都展开同一行的样本区 */
+    if ((el = e.target.closest('[data-insexp]'))){
+      var tr = el.closest('tr'), caret = tr && tr.querySelector('.rowcaret');
+      if (caret) caret.click();
+      return;
+    }
+    var k = e.target.closest('[data-actk]');
+    if (k && k.dataset.actk === 'insbulk'){ insBulk(); return; }
+    if (k && k.dataset.actk === 'insexport'){
+      toast('洞察数据已导出（含情感、维度、代表样本与跟进状态）', 'ok');
+      return;
+    }
+  });
 }
 
 /* ---------- 页面：首页 ---------- */
@@ -26858,9 +27669,9 @@ PAGES['dashboard'] = function(){
   h += '<aside class="dash-col">';
   h += todoCardHTML();
 
-  /* 评论统计：与「运营 / 评论统计」同一份流水，首页只看聚合，点更多进逐条明细 */
+  /* 用户洞察：与「运营 / 用户洞察」同一份流水，首页只看聚合，点更多进洞察列表 */
   var rh = revHome();
-  h += '<section class="card"><div class="card-head"><span class="card-title">评论统计</span>' +
+  h += '<section class="card"><div class="card-head"><span class="card-title">用户洞察</span>' +
     '<span class="card-sub">更新于 ' + REV_TODAY.slice(5) + ' 18:00</span>' +
     '<span class="more" data-open="ops-review">更多' + icon('chevRight') + '</span></div>';
   h += '<div class="rev">';
@@ -27084,7 +27895,7 @@ const GENERIC_META = {
   'fin-account':['收款账户','财务 / 结算管理 / 收款账户','AC'],
   'ops-stat':['运营看板','运营 / 运营数据 / 运营看板','OS'],
   'ops-flow':['流量分析','运营 / 运营数据 / 流量分析','FL'],
-  'ops-review':['评论统计','运营 / 运营数据 / 评论统计','RV'],
+  'ops-review':['用户洞察','运营 / 运营数据 / 用户洞察','RV'],
   'todo':['待办与日志','个人 / 待办与日志','TD'],
   'set':['偏好设置','个人 / 偏好设置','ST'],
   'ops-coupon':['优惠券管理','运营 / 自营商品 / 优惠券管理','CP'],
@@ -27912,7 +28723,7 @@ function authBoot(){
    消息中心（顶栏「消息」→ 右侧抽屉）
    消息不另造数：每条都从系统里的真实单据 / 状态派生 —— 笔数、单号、金额现算，
    与「充值审核 / 提现审核 / 退款审核 / 对账中心 / 结算单 / 问题商品 / 质检入库 /
-   运单 / 库位 / 无主快递 / 评论统计 / 优惠券 / 操作日志」逐项对得上；
+   运单 / 库位 / 无主快递 / 用户洞察 / 优惠券 / 操作日志」逐项对得上；
    「去处理」直接跳到产生这条消息的页面，处理完那边的数量会跟着变。
    按岗位隔离：采购 / 仓管 / 运营 / 财务各看各的，超级管理员看全部 + 系统类。
    ========================================================= */
@@ -28076,7 +28887,7 @@ function msgBuild(){
     var soon = cpOn.filter(function(c){ var d = cpEnd(c); return d >= now && (d - now) / 86400000 <= 7; });
 
     if (bad) add({ id:'mops-rev', k:'ops', tp:'预警', ic:'star', min:25,
-      pg:['ops-review','评论统计'], stab:'待处理', src:'运营 › 评论统计',
+      pg:['ops-review','用户洞察'], stab:'待分析', src:'运营 › 用户洞察',
       ti: '今日中差评 ' + bad + ' 条待处理',
       tx: 'Review ' + rh.rv.bad + ' 条 / Feedback ' + rh.fb.bad + ' 条，' +
           '未处理的中差评会直接影响店铺评分，建议 24 小时内回复或隐藏。',
@@ -28115,8 +28926,8 @@ function msgBuild(){
     add({ id:'msys-role', k:'sys', tp:'系统', ic:'shield', min:152,
       pg:['sys-role','权限管理'], src:'系统 › 权限管理',
       ti: '角色权限有变更',
-      tx: '「运营」角色新增 <b>评论统计</b> 页面权限（可操作）；采购 / 仓管 / 财务 仍为只读，变更已写入操作日志。',
-      refs: [['角色', '运营'], ['页面', '运营 › 评论统计']] });
+      tx: '「运营」角色新增 <b>用户洞察</b> 页面权限（可操作）；采购 / 仓管 / 财务 仍为只读，变更已写入操作日志。',
+      refs: [['角色', '运营'], ['页面', '运营 › 用户洞察']] });
 
     add({ id:'msys-log', k:'sys', tp:'系统', ic:'docPlus', min:334,
       pg:['sys-log','操作日志'], src:'系统 › 操作日志',
@@ -28494,6 +29305,8 @@ function renderAll(){
   if (typeof bymClose === 'function') bymClose();
   /* 会员召回抽屉同理：它读的是当前行的会员对象，切页后必须收起 */
   if (typeof rclClose === 'function') rclClose();
+  /* AI 客户之声抽屉：跨页挂着没有意义，切页一起收 */
+  if (typeof insVocClose === 'function') insVocClose();
   renderRail();
   renderTabs();
   renderTools();
@@ -28937,7 +29750,7 @@ function bindPage(){
   bindCP();
   bindBN();
   bindCOPY();
-  bindRV();
+  bindINS();
   bindTD();
   bindSET();
   bindACL();
